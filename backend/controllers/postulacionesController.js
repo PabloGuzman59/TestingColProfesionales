@@ -1,0 +1,315 @@
+const db = require("../config/db");
+const emailService = require("../services/emailService");
+
+// Get all postulaciones
+const getPostulaciones = (req, res) => {
+  const query = "SELECT * FROM postulaciones";
+  db.query(query, (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: "Database error" });
+    }
+    res.json({
+      success: true,
+      postulaciones: result,
+    });
+  });
+};
+
+// Get postulaciones for a professional
+const getPostulacionesByProfesional = (req, res) => {
+  const { profesionalId } = req.params;
+
+  const query = `
+    SELECT 
+      p.id,
+      p.defensa_id,
+      p.profesional_id,
+      p.estado,
+      p.motivo_rechazo,
+      p.constancia_asistencia,
+      p.created_at,
+      p.updated_at,
+      d.id as defensa_id,
+      d.estudiante,
+      d.tipo_documento,
+      d.fecha,
+      d.hora,
+      d.lugar,
+      d.universidad,
+      d.universidad_nombre,
+      d.monto_interno,
+      d.documento_academico,
+      d.estado as defensa_estado
+    FROM postulaciones p
+    LEFT JOIN defensas d ON p.defensa_id = d.id
+    WHERE p.profesional_id = ?
+    ORDER BY p.created_at DESC
+  `;
+  db.query(query, [profesionalId], (err, results) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Database error" });
+    }
+
+    // Format postulaciones with defensa as nested object
+    const postulaciones = results.map(row => ({
+      id: row.id,
+      defensa_id: row.defensa_id,
+      profesional_id: row.profesional_id,
+      estado: row.estado,
+      motivoRechazo: row.motivo_rechazo,
+      motivo_rechazo: row.motivo_rechazo,
+      constanciaAsistencia: row.constancia_asistencia,
+      constancia_asistencia: row.constancia_asistencia,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      defensa: row.defensa_id ? {
+        id: row.defensa_id,
+        estudiante: row.estudiante,
+        tipoDocumento: row.tipo_documento,
+        fecha: row.fecha,
+        hora: row.hora,
+        lugar: row.lugar,
+        universidad: row.universidad,
+        universidadNombre: row.universidad_nombre,
+        monto: parseFloat(row.monto_interno) || 0,
+        monto_interno: parseFloat(row.monto_interno) || 0,
+        documentoAcademico: row.documento_academico,
+        documento_academico: row.documento_academico,
+        estado: row.defensa_estado
+      } : null
+    }));
+
+    res.json({
+      success: true,
+      postulaciones: postulaciones,
+    });
+  });
+};
+
+// Get postulaciones for a defense
+const getPostulacionesByDefensa = (req, res) => {
+  const { defensaId } = req.params;
+
+  const query = `
+    SELECT 
+      p.id,
+      p.defensa_id,
+      p.profesional_id,
+      p.estado,
+      p.motivo_rechazo,
+      p.constancia_asistencia,
+      p.created_at,
+      p.updated_at,
+      u.nombre,
+      u.apellido,
+      u.correo,
+      u.especialidad,
+      CONCAT(u.nombre, ' ', u.apellido) as nombre_profesional
+    FROM postulaciones p
+    LEFT JOIN usuarios u ON p.profesional_id = u.id
+    WHERE p.defensa_id = ?
+    ORDER BY p.created_at DESC
+  `;
+  db.query(query, [defensaId], (err, result) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Database error" });
+    }
+    
+    // Mapear respuesta para asegurar que los campos estén disponibles
+    const postulaciones = result.map(row => ({
+      id: row.id,
+      defensa_id: row.defensa_id,
+      profesional_id: row.profesional_id,
+      estado: row.estado,
+      motivoRechazo: row.motivo_rechazo,
+      motivo_rechazo: row.motivo_rechazo,
+      constanciaAsistencia: row.constancia_asistencia,
+      constancia_asistencia: row.constancia_asistencia,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      nombre: row.nombre,
+      apellido: row.apellido,
+      correo: row.correo,
+      especialidad: row.especialidad,
+      nombre_profesional: row.nombre_profesional,
+      nombreProfesional: row.nombre_profesional,
+      especialidad_profesional: row.especialidad,
+      especialidadProfesional: row.especialidad
+    }));
+    
+    res.json({
+      success: true,
+      postulaciones: postulaciones,
+    });
+  });
+};
+
+// Create a new postulacion
+const createPostulacion = (req, res) => {
+  const { profesional_id, defensa_id } = req.body;
+
+  if (!profesional_id || !defensa_id) {
+    return res
+      .status(400)
+      .json({ error: "Missing required fields" });
+  }
+
+  // Check if already postulated
+  const checkQuery =
+    "SELECT * FROM postulaciones WHERE profesional_id = ? AND defensa_id = ?";
+  db.query(
+    checkQuery,
+    [profesional_id, defensa_id],
+    (err, result) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ error: "Database error" });
+      }
+
+      if (result.length > 0) {
+        return res
+          .status(400)
+          .json({ error: "Already postulated to this defense" });
+      }
+
+      // Create postulacion
+      const insertQuery =
+        "INSERT INTO postulaciones (profesional_id, defensa_id, estado) VALUES (?, ?, 'pendiente')";
+      db.query(
+        insertQuery,
+        [profesional_id, defensa_id],
+        (err, result) => {
+          if (err) {
+            console.error(err);
+            return res.status(500).json({ error: "Database error" });
+          }
+          res.status(201).json({
+            success: true,
+            id: result.insertId,
+            message: "Postulation created successfully",
+          });
+        }
+      );
+    }
+  );
+};
+
+// Update postulacion status
+const updatePostulacion = (req, res) => {
+  const { id } = req.params;
+  const { estado, motivo } = req.body;
+
+  if (!estado) {
+    return res.status(400).json({ error: "Estado is required" });
+  }
+
+  // Obtener información de la postulación, profesional y defensa
+  const query = `
+    SELECT 
+      p.id,
+      p.profesional_id,
+      p.defensa_id,
+      p.estado as estado_anterior,
+      u.nombre,
+      u.apellido,
+      u.correo,
+      d.estudiante,
+      d.tipo_documento
+    FROM postulaciones p
+    LEFT JOIN usuarios u ON p.profesional_id = u.id
+    LEFT JOIN defensas d ON p.defensa_id = d.id
+    WHERE p.id = ?
+  `;
+  
+  db.query(query, [id], (err, result) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Database error" });
+    }
+    
+    if (result.length === 0) {
+      return res.status(404).json({ error: "Postulation not found" });
+    }
+    
+    const postulacion = result[0];
+    const nombreCompleto = `${postulacion.nombre} ${postulacion.apellido}`;
+    const nombreDefensa = `${postulacion.tipo_documento} de ${postulacion.estudiante}`;
+    const correoProf = postulacion.correo;
+    
+    // Actualizar estado y motivo_rechazo si existe
+    let updateQuery = "UPDATE postulaciones SET estado = ?";
+    let updateParams = [estado];
+    
+    if (motivo && motivo.trim() !== "") {
+      updateQuery += ", motivo_rechazo = ?";
+      updateParams.push(motivo);
+    }
+    
+    updateQuery += " WHERE id = ?";
+    updateParams.push(id);
+    
+    db.query(updateQuery, updateParams, async (updateErr, updateResult) => {
+      if (updateErr) {
+        console.error("[ERROR] Update error:", updateErr);
+        return res.status(500).json({ error: "Database error" });
+      }
+      
+      // Enviar correo según el estado
+      try {
+        if (estado === 'aceptado') {
+          await emailService.enviarCorreoAceptacion(
+            correoProf,
+            nombreCompleto,
+            nombreDefensa,
+            postulacion.estudiante
+          );
+        } else if (estado === 'rechazado') {
+          await emailService.enviarCorreoRechazo(
+            correoProf,
+            nombreCompleto,
+            nombreDefensa,
+            postulacion.estudiante,
+            motivo || 'Sin especificar'
+          );
+        }
+      } catch (emailErr) {
+        console.error("[WARNING] Error sending email:", emailErr);
+        // No fallar la actualización si hay error en email
+      }
+      
+      res.json({
+        success: true,
+        message: "Postulation updated successfully",
+      });
+    });
+  });
+};
+
+// Delete postulacion
+const deletePostulacion = (req, res) => {
+  const { id } = req.params;
+
+  const query = "DELETE FROM postulaciones WHERE id = ?";
+  db.query(query, [id], (err, result) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ error: "Database error" });
+    }
+    res.json({
+      success: true,
+      message: "Postulation deleted successfully",
+    });
+  });
+};
+
+module.exports = {
+  getPostulaciones,
+  getPostulacionesByProfesional,
+  getPostulacionesByDefensa,
+  createPostulacion,
+  updatePostulacion,
+  deletePostulacion,
+};

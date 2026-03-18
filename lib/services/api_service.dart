@@ -1,0 +1,992 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:async';
+import 'package:http/http.dart' as http;
+import '../config/api_config.dart';
+import '../models/profesional_model.dart';
+import '../models/defensa_model.dart';
+import '../models/pago_model.dart';
+import '../models/horario_model.dart';
+import '../models/postulacion_model.dart' as postulacion_model;
+
+class ApiService {
+  static final ApiService _instance = ApiService._internal();
+
+  factory ApiService() {
+    return _instance;
+  }
+
+  ApiService._internal();
+
+  // ==================== AUTH ====================
+  Future<Map<String, dynamic>> login(String email, String password) async {
+    try {
+      final response = await http.post(
+        Uri.parse(ApiConfig.LOGIN),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'correo': email, 'password': password}),
+      );
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else {
+        throw Exception('Login failed: ${response.statusCode}');
+      }
+    } catch (e) {
+      throw Exception('Error during login: $e');
+    }
+  }
+
+  // ==================== PROFESIONALES ====================
+  Future<List<Profesional>> getProfesionales() async {
+    try {
+      final response = await http.get(Uri.parse(ApiConfig.PROFESIONALES));
+
+      if (response.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(response.body);
+        return data.map((json) => Profesional.fromJson(json)).toList();
+      } else {
+        throw Exception('Failed to load profesionales');
+      }
+    } catch (e) {
+      throw Exception('Error fetching profesionales: $e');
+    }
+  }
+
+  Future<Profesional> getProfesionalById(int id) async {
+    try {
+      final response = await http.get(Uri.parse(ApiConfig.profesionalById(id)));
+
+      if (response.statusCode == 200) {
+        return Profesional.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to load profesional');
+      }
+    } catch (e) {
+      throw Exception('Error fetching profesional: $e');
+    }
+  }
+
+  Future<List<Profesional>> getProfesionesByEstado(String estado) async {
+    try {
+      final response = await http.get(
+        Uri.parse(ApiConfig.profesionalesPendientes(estado)),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> profesionalesList = [];
+        
+        // Handle both direct array and wrapped response
+        if (data is List) {
+          profesionalesList = data;
+        } else if (data is Map && data['profesionales'] != null) {
+          profesionalesList = data['profesionales'] is List ? data['profesionales'] : [];
+        }
+        
+        return profesionalesList.map((json) => Profesional.fromJson(json)).toList();
+      } else {
+        throw Exception('Failed to load profesionales by estado');
+      }
+    } catch (e) {
+      throw Exception('Error fetching profesionales by estado: $e');
+    }
+  }
+
+  Future<Profesional> createProfesional(Profesional profesional) async {
+    try {
+      // Create request body with exact field names expected by backend
+      final body = {
+        'nombre': profesional.nombre,
+        'apellido': profesional.apellido,
+        'correo': profesional.email,
+        'telefono': profesional.telefono,
+        'especialidad': profesional.especialidad,
+        'password': profesional.contrasena,
+      };
+      
+      print('[v0] Sending profesional data to ${ApiConfig.PROFESIONALES_CREATE}');
+      print('[v0] Body: $body');
+      
+      final response = await http.post(
+        Uri.parse(ApiConfig.PROFESIONALES_CREATE),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      print('[v0] Response status: ${response.statusCode}');
+      print('[v0] Response body: ${response.body}');
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        return Profesional.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to create profesional: ${response.body}');
+      }
+    } catch (e) {
+      print('[v0] Exception in createProfesional: $e');
+      throw Exception('Error creating profesional: $e');
+    }
+  }
+
+  Future<Profesional> updateProfesional(int id, Profesional profesional) async {
+    try {
+      final response = await http.put(
+        Uri.parse(ApiConfig.profesionalById(id)),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(profesional.toJson()),
+      );
+
+      if (response.statusCode == 200) {
+        return Profesional.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to update profesional');
+      }
+    } catch (e) {
+      throw Exception('Error updating profesional: $e');
+    }
+  }
+
+  Future<void> deleteProfesional(int id) async {
+    try {
+      // Use PATCH reject endpoint instead of DELETE
+      final response = await http.patch(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$id/reject'),
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw Exception('Failed to reject profesional');
+      }
+    } catch (e) {
+      throw Exception('Error rejecting profesional: $e');
+    }
+  }
+
+  // ==================== DEFENSAS ====================
+  Future<List<Defensa>> getDefensas() async {
+    try {
+      final response = await http.get(Uri.parse(ApiConfig.DEFENSAS));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> defensasList = [];
+        
+        // Handle both direct array and wrapped response
+        if (data is List) {
+          defensasList = data;
+        } else if (data is Map && data['defensas'] != null) {
+          defensasList = data['defensas'] is List ? data['defensas'] : [];
+        }
+        
+        return defensasList.map((json) => Defensa.fromJson(json)).toList();
+      } else {
+        return [];
+      }
+    } catch (e) {
+      print('[v0] Error fetching defensas: $e');
+      return [];
+    }
+  }
+
+  Future<Defensa> getDefensaById(int id) async {
+    try {
+      final response = await http.get(Uri.parse(ApiConfig.defensaById(id)));
+
+      if (response.statusCode == 200) {
+        return Defensa.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to load defensa');
+      }
+    } catch (e) {
+      throw Exception('Error fetching defensa: $e');
+    }
+  }
+
+  Future<Defensa> createDefensa(Defensa defensa) async {
+    try {
+      final Map<String, dynamic> requestBody = {
+        'estudiante': defensa.nombreEstudiante,
+        'tipo_documento': defensa.tipoDocumento,
+        'fecha': defensa.fecha.toIso8601String().split('T')[0],
+        'hora': defensa.hora,
+        'lugar': defensa.lugar,
+        'universidad': defensa.universidad,
+        'universidad_nombre': defensa.universidadNombre,
+        'estado': defensa.estado,
+        'monto_interno': defensa.monto ?? 0,
+        'max_profesionales': defensa.maxProfesionales ?? 3,
+      };
+      
+      // Incluir documentoAcademico si existe
+      if (defensa.documentoAcademico != null && defensa.documentoAcademico!.isNotEmpty) {
+        requestBody['documento_academico'] = defensa.documentoAcademico;
+      }
+      
+      final response = await http.post(
+        Uri.parse(ApiConfig.DEFENSAS_CREATE),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(requestBody),
+      );
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        return Defensa.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to create defensa: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error creating defensa: $e');
+    }
+  }
+
+  Future<Defensa> updateDefensa(int id, Defensa defensa) async {
+    try {
+      final Map<String, dynamic> requestBody = {
+        'estudiante': defensa.nombreEstudiante,
+        'tipo_documento': defensa.tipoDocumento,
+        'fecha': defensa.fecha.toIso8601String().split('T')[0],
+        'hora': defensa.hora,
+        'lugar': defensa.lugar,
+        'universidad': defensa.universidad,
+        'universidad_nombre': defensa.universidadNombre,
+        'estado': defensa.estado,
+        'monto_interno': defensa.monto ?? 0,
+        'max_profesionales': defensa.maxProfesionales ?? 3,
+      };
+      
+      // Incluir documentoAcademico si existe
+      if (defensa.documentoAcademico != null && defensa.documentoAcademico!.isNotEmpty) {
+        requestBody['documento_academico'] = defensa.documentoAcademico;
+      }
+      
+      final response = await http.put(
+        Uri.parse(ApiConfig.defensaById(id)),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(requestBody),
+      );
+
+      if (response.statusCode == 200) {
+        return Defensa.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to update defensa: ${response.body}');
+      }
+    } catch (e) {
+      throw Exception('Error updating defensa: $e');
+    }
+  }
+
+  Future<void> deleteDefensa(int id) async {
+    try {
+      final response = await http.delete(Uri.parse(ApiConfig.defensaById(id)));
+
+      if (response.statusCode != 200 && response.statusCode != 204) {
+        throw Exception('Failed to delete defensa');
+      }
+    } catch (e) {
+      throw Exception('Error deleting defensa: $e');
+    }
+  }
+
+  Future<List<postulacion_model.Postulacion>> getDefensaPostulantes(int defensaId) async {
+    try {
+      print('[v0] Fetching postulantes for defense: $defensaId');
+      final response = await http.get(
+        Uri.parse(ApiConfig.defensaPostulantes(defensaId)),
+      );
+
+      print('[v0] Postulantes response status: ${response.statusCode}');
+      print('[v0] Postulantes response body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final dynamic responseData = jsonDecode(response.body);
+        
+        // Handle both direct array and wrapped response
+        late final List<dynamic> data;
+        if (responseData is List) {
+          data = responseData;
+        } else if (responseData is Map<String, dynamic> && responseData.containsKey('postulaciones')) {
+          data = responseData['postulaciones'] as List<dynamic>;
+        } else {
+          print('[v0] Unexpected response format: $responseData');
+          return [];
+        }
+        
+        return data.map((json) => postulacion_model.Postulacion.fromJson(json as Map<String, dynamic>)).toList();
+      } else {
+        throw Exception('Failed to load postulantes: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('[v0] Exception in getDefensaPostulantes: $e');
+      throw Exception('Error fetching postulantes: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>> updatePostulacion(int postulacionId, String nuevoEstado) async {
+    try {
+      final response = await http.put(
+        Uri.parse('${ApiConfig.BASE_URL}/postulaciones/$postulacionId'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'estado': nuevoEstado}),
+      );
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': 'Postulación actualizada'};
+      } else {
+        throw Exception('Failed to update postulacion');
+      }
+    } catch (e) {
+      throw Exception('Error updating postulacion: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>> updatePostulacionWithMotivo(int postulacionId, String nuevoEstado, String motivo) async {
+    try {
+      final response = await http.put(
+        Uri.parse('${ApiConfig.BASE_URL}/postulaciones/$postulacionId'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'estado': nuevoEstado,
+          'motivo': motivo.isNotEmpty ? motivo : null,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': 'Postulación actualizada'};
+      } else {
+        throw Exception('Failed to update postulacion');
+      }
+    } catch (e) {
+      throw Exception('Error updating postulacion: $e');
+    }
+  }
+
+  Future<Map<String, dynamic>> getProfesional(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$profesionalId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['profesional'] ?? data;
+      } else {
+        throw Exception('Failed to load professional');
+      }
+    } catch (e) {
+      throw Exception('Error loading professional: $e');
+    }
+  }
+
+  // ==================== PROFESSIONAL PANEL ====================
+  static Future<Map<String, dynamic>> registerProfesional({
+    required String nombre,
+    required String apellido,
+    required String correo,
+    required String telefono,
+    required String especialidad,
+    required String password,
+  }) async {
+    try {
+      final Map<String, dynamic> requestBody = {
+        'nombre': nombre,
+        'apellido': apellido,
+        'correo': correo,
+        'telefono': telefono,
+        'especialidad': especialidad,
+        'password': password,
+        'rol': 'profesional',
+      };
+      
+      // NOTA: Se han eliminado fotoPerfil, documentoAcademico y universidad
+      
+      final response = await http.post(
+        Uri.parse('${ApiConfig.BASE_URL}/auth/register'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(requestBody),
+      );
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        return {
+          'success': true,
+          'message': 'Usuario registrado exitosamente',
+          ...jsonDecode(response.body),
+        };
+      }
+      final errorData = jsonDecode(response.body);
+      return {
+        'success': false,
+        'message': errorData['error'] ?? 'Error al registrar'
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> loginProfesional(String email, String password) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.BASE_URL}/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'correo': email, 'password': password}),
+      );
+
+      print('[v0] Backend response code: ${response.statusCode}');
+      print('[v0] Backend response body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        
+        // Extract user data and add role at top level
+        if (data['success'] == true && data['user'] != null) {
+          return {
+            'success': true,
+            'token': data['token'],
+            'id': data['user']['id'],
+            'rol': data['user']['rol'],
+            'nombre': data['user']['nombre'],
+            'apellido': data['user']['apellido'],
+            'correo': data['user']['correo'],
+            'user': data['user'],
+          };
+        }
+        return data;
+      }
+      final errorData = jsonDecode(response.body);
+      return {'success': false, 'message': errorData['error'] ?? 'Invalid credentials'};
+    } catch (e) {
+      print('[v0] Login exception: $e');
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getProfesionalDetail(int id) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$id'),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'profesional': jsonDecode(response.body),
+        };
+      }
+      return {'success': false, 'message': 'Error loading profile'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getProfesionalMontos(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$profesionalId/montos'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {
+          'success': true,
+          'totalGanado': data['total_ganado'] ?? 0,
+          'totalPendiente': data['total_pendiente'] ?? 0,
+        };
+      }
+      return {'success': false, 'totalGanado': 0, 'totalPendiente': 0};
+    } catch (e) {
+      return {'success': false, 'totalGanado': 0, 'totalPendiente': 0};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getProfesionalHorarios(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/horarios/$profesionalId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> horarios = [];
+        
+        if (data is List) {
+          horarios = data;
+        } else if (data is Map && data['horarios'] != null) {
+          horarios = data['horarios'] is List ? data['horarios'] : [];
+        }
+        
+        return {
+          'success': true,
+          'horarios': horarios,
+        };
+      }
+      return {'success': false, 'horarios': []};
+    } catch (e) {
+      return {'success': false, 'horarios': []};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getDefensasDisponibles() async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/defensas'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> defensasList = [];
+        
+        // Handle both direct array and wrapped response
+        if (data is List) {
+          defensasList = data;
+        } else if (data is Map && data['defensas'] != null) {
+          defensasList = data['defensas'] is List ? data['defensas'] : [];
+        }
+        
+        return {
+          'success': true,
+          'defensas': defensasList,
+        };
+      }
+      return {'success': false, 'defensas': []};
+    } catch (e) {
+      return {'success': false, 'defensas': [], 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> postularseDefensa(int profesionalId, int defensaId) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.BASE_URL}/postulaciones'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'profesional_id': profesionalId,
+          'defensa_id': defensaId,
+        }),
+      );
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        return {'success': true, 'message': 'Application submitted'};
+      }
+      return {
+        'success': false,
+        'message': jsonDecode(response.body)['message'] ?? 'Error al postularse'
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getPostulacionesProfesional(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/postulaciones/profesional/$profesionalId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> postulacionesList = [];
+        
+        // Handle both direct array and wrapped response
+        if (data is List) {
+          postulacionesList = data;
+        } else if (data is Map && data['postulaciones'] != null) {
+          postulacionesList = data['postulaciones'] is List ? data['postulaciones'] : [];
+        }
+        
+        return {
+          'success': true,
+          'postulaciones': postulacionesList,
+        };
+      }
+      return {'success': false, 'postulaciones': []};
+    } catch (e) {
+      print('[v0] Error getting postulations: $e');
+      return {'success': false, 'postulaciones': []};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getMisDefensas(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/postulaciones/profesional/$profesionalId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> postulacionesList = [];
+        
+        // Handle both direct array and wrapped response
+        if (data is List) {
+          postulacionesList = data;
+        } else if (data is Map && data['postulaciones'] != null) {
+          postulacionesList = data['postulaciones'] is List ? data['postulaciones'] : [];
+        }
+        
+        return {
+          'success': true,
+          'postulaciones': postulacionesList,
+        };
+      }
+      return {'success': false, 'postulaciones': []};
+    } catch (e) {
+      return {'success': false, 'postulaciones': [], 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getPagosHistorial(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/pagos/profesional/$profesionalId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> pagosList = [];
+        
+        // Handle both direct array and wrapped response
+        if (data is List) {
+          pagosList = data;
+        } else if (data is Map && data['pagos'] != null) {
+          pagosList = data['pagos'] is List ? data['pagos'] : [];
+        }
+        
+        return {
+          'success': true,
+          'pagos': pagosList,
+        };
+      }
+      return {'success': false, 'pagos': []};
+    } catch (e) {
+      return {'success': false, 'pagos': [], 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getHorarios(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/horarios/$profesionalId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        List<dynamic> horariosList = [];
+        
+        // Handle both direct array and wrapped response
+        if (data is List) {
+          horariosList = data;
+        } else if (data is Map && data['horarios'] != null) {
+          horariosList = data['horarios'] is List ? data['horarios'] : [];
+        }
+        
+        return {
+          'success': true,
+          'horarios': horariosList,
+        };
+      }
+      return {'success': false, 'horarios': []};
+    } catch (e) {
+      return {'success': false, 'horarios': [], 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> createHorario(Horario horario) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.BASE_URL}/horarios'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(horario.toJson()),
+      );
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        return {'success': true, 'message': 'Horario created'};
+      }
+      return {'success': false, 'message': 'Error creating schedule'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> deleteHorario(int horarioId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('${ApiConfig.BASE_URL}/horarios/$horarioId'),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return {'success': true, 'message': 'Horario deleted'};
+      }
+      return {'success': false, 'message': 'Error deleting schedule'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  // ==================== ADMIN APPROVAL ====================
+  static Future<Map<String, dynamic>> getPendingProfesionales() async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales?estado=pendiente'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {
+          'success': true,
+          'profesionales': data is List ? data : (data['profesionales'] ?? []),
+        };
+      }
+      return {'success': false, 'profesionales': []};
+    } catch (e) {
+      return {'success': false, 'profesionales': [], 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> approveProfesional(int profesionalId) async {
+    try {
+      final response = await http.patch(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$profesionalId/approve'),
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'message': 'Profesional aprobado',
+          ...jsonDecode(response.body),
+        };
+      }
+      return {'success': false, 'message': 'Error al aprobar'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> rejectProfesional(
+    int profesionalId, {
+    String motivo = '',
+  }) async {
+    try {
+      final response = await http.patch(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$profesionalId/reject'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'motivo': motivo}),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'message': 'Profesional rechazado',
+          ...jsonDecode(response.body),
+        };
+      }
+      return {'success': false, 'message': 'Error al rechazar'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  // ==================== PAGOS ====================
+  Future<List<Pago>> getPagos() async {
+    try {
+      final response = await http.get(Uri.parse(ApiConfig.PAGOS));
+      
+      if (response.statusCode == 200) {
+        final dynamic responseData = jsonDecode(response.body);
+        
+        // Handle both wrapped response and direct array
+        late final List<dynamic> data;
+        if (responseData is List) {
+          data = responseData;
+        } else if (responseData is Map<String, dynamic> && responseData.containsKey('pagos')) {
+          data = responseData['pagos'] as List<dynamic>;
+        } else {
+          throw Exception('Unexpected response format');
+        }
+        
+        return data.map((json) => Pago.fromJson(json as Map<String, dynamic>)).toList();
+      } else {
+        throw Exception('Failed to load pagos');
+      }
+    } catch (e) {
+      print('[v0] Error fetching pagos: $e');
+      throw Exception('Error fetching pagos: $e');
+    }
+  }
+
+  Future<Pago> getPagoById(int id) async {
+    try {
+      final response = await http.get(Uri.parse(ApiConfig.pagoById(id)));
+
+      if (response.statusCode == 200) {
+        return Pago.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to load pago');
+      }
+    } catch (e) {
+      throw Exception('Error fetching pago: $e');
+    }
+  }
+
+  Future<Pago> createPago(Pago pago) async {
+    try {
+      final response = await http.post(
+        Uri.parse(ApiConfig.PAGOS_CREATE),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(pago.toJson()),
+      );
+
+      if (response.statusCode == 201 || response.statusCode == 200) {
+        return Pago.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to create pago');
+      }
+    } catch (e) {
+      throw Exception('Error creating pago: $e');
+    }
+  }
+
+  Future<Pago> updatePago(int id, Pago pago) async {
+    try {
+      final response = await http.put(
+        Uri.parse(ApiConfig.pagoById(id)),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(pago.toJson()),
+      );
+
+      if (response.statusCode == 200) {
+        return Pago.fromJson(jsonDecode(response.body));
+      } else {
+        throw Exception('Failed to update pago');
+      }
+    } catch (e) {
+      throw Exception('Error updating pago: $e');
+    }
+  }
+
+  // Upload proof of payment
+  Future<bool> uploadPagoComprobante(int pagoId, String filePath) async {
+    try {
+      print('[v0] Uploading comprobante for pago: $pagoId');
+      print('[v0] File path: $filePath');
+      
+      final uri = Uri.parse('${ApiConfig.BASE_URL}/pagos/$pagoId/upload');
+      print('[v0] Upload URI: $uri');
+      
+      var request = http.MultipartRequest('POST', uri);
+      
+      // Add file to request
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'comprobante',
+          filePath,
+        ),
+      );
+
+      print('[v0] Sending multipart request...');
+      final response = await request.send().timeout(
+        Duration(seconds: 30),
+        onTimeout: () {
+          throw TimeoutException('Upload timeout after 30 seconds');
+        },
+      );
+      
+      print('[v0] Response status code: ${response.statusCode}');
+      
+      final responseBody = await response.stream.bytesToString();
+      print('[v0] Response body: $responseBody');
+
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception('Failed to upload comprobante: ${response.statusCode} - $responseBody');
+      }
+      
+      return true;
+    } catch (e) {
+      print('[v0] uploadPagoComprobante error: $e');
+      throw Exception('Error uploading comprobante: $e');
+    }
+  }
+
+  // ==================== CAMBIO DE CONTRASEÑA ====================
+  
+  // Cambiar contraseña en primera vez (esPrivilegido)
+  static Future<Map<String, dynamic>> cambiarContrasenaProimeraVez(
+    int usuarioId,
+    String nuevaContrasena,
+  ) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.BASE_URL}/auth/cambiar-contrasena-primera-vez'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'usuarioId': usuarioId,
+          'nuevaContrasena': nuevaContrasena,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'message': 'Contraseña actualizada exitosamente',
+          ...jsonDecode(response.body),
+        };
+      }
+      return {
+        'success': false,
+        'message': jsonDecode(response.body)['error'] ?? 'Error al cambiar contraseña'
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  // Cambiar contraseña normal
+  static Future<Map<String, dynamic>> cambiarContrasena(
+    int usuarioId,
+    String contrasenaActual,
+    String nuevaContrasena,
+  ) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.BASE_URL}/auth/cambiar-contrasena'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'usuarioId': usuarioId,
+          'contrasenaActual': contrasenaActual,
+          'nuevaContrasena': nuevaContrasena,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'message': 'Contraseña actualizada exitosamente',
+          ...jsonDecode(response.body),
+        };
+      }
+      return {
+        'success': false,
+        'message': jsonDecode(response.body)['error'] ?? 'Error al cambiar contraseña'
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  static Future<Map<String, dynamic>> getDefensasHistorial(int profesionalId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/historial/$profesionalId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {
+          'success': true,
+          'historial': data['historial'] ?? [],
+        };
+      }
+      return {'success': false, 'historial': []};
+    } catch (e) {
+      print('[v0] Error loading historial: $e');
+      return {'success': false, 'historial': []};
+    }
+  }
+}
