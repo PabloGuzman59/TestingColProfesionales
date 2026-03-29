@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart'; // <-- AÑADIDO
 import 'screens/auth/login.dart';
 import 'screens/auth/cambiar_contrasena.dart' as cambiar_contrasena_module;
 import 'screens/professional/auth/register_profesional.dart';
 import 'screens/admin/dashboard/admin_dashboard.dart';
 import 'screens/professional/dashboard/panel_profesional.dart';
 
-void main() {
+void main() async { // <-- AÑADIDO async
+  WidgetsFlutterBinding.ensureInitialized(); // <-- AÑADIDO
+  await initializeDateFormatting('es', null); // <-- AÑADIDO: inicializa español
   runApp(const MyApp());
 }
 

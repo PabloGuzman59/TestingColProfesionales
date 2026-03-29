@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import '../../../services/api_service.dart';
 import '../../../models/profesional_model.dart';
 import 'admin_crear_profesional.dart';
-import 'admin_profesional_detalle.dart';
+import 'perfil_profesional.dart';
 
 class AdminProfesionalesScreen extends StatefulWidget {
+  const AdminProfesionalesScreen({super.key});
+
   @override
-  _AdminProfesionalesScreenState createState() =>
+  State<AdminProfesionalesScreen> createState() =>
       _AdminProfesionalesScreenState();
 }
 
@@ -51,7 +53,7 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
       context,
       MaterialPageRoute(
         builder: (context) =>
-            AdminProfesionalDetalleScreen(profesional: profesional),
+            PerfilProfesional(profesionalId: profesional.id ?? 0),
       ),
     );
     if (result == true) {
@@ -59,31 +61,37 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
     }
   }
 
-  void _deleteProfesional(int id) async {
+  void _deleteProfesional(int id) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text('Eliminar Profesional'),
         content: Text('¿Está seguro que desea eliminar este profesional?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text('Cancelar'),
           ),
           TextButton(
             onPressed: () async {
+              final nav = Navigator.of(dialogContext);
+              final messenger = ScaffoldMessenger.of(dialogContext);
               try {
-                await apiService.deleteProfesional(id);
-                Navigator.pop(context);
-                _refreshProfesionales();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Profesional eliminado')),
-                );
+                await ApiService.deleteProfesional(id);
+                if (mounted) {
+                  nav.pop();
+                  _refreshProfesionales();
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('Profesional eliminado')),
+                  );
+                }
               } catch (e) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error al eliminar')),
-                );
+                if (mounted) {
+                  nav.pop();
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('Error al eliminar')),
+                  );
+                }
               }
             },
             child: Text('Eliminar', style: TextStyle(color: Colors.red)),

@@ -27,85 +27,72 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
   }
 
   Future<void> _loadDefensas() async {
+    if (!mounted) return;
+    
+    setState(() {
+      _isLoading = true;
+    });
+
     try {
-      // Cargar defensas disponibles
-      final response = await ApiService.getDefensasDisponibles();
-      if (response['success']) {
-        final defensasList = (response['defensas'] as List)
+      // 1. Obtener todas las defensas disponibles (no finalizadas)
+      final defensasResponse = await ApiService.getDefensasDisponibles();
+      List<Defensa> todasLasDefensas = [];
+      
+      if (defensasResponse['success']) {
+        todasLasDefensas = (defensasResponse['defensas'] as List)
             .map((d) => Defensa.fromJson(d))
             .toList();
-        
-        // Cargar postulaciones del usuario actual
-        try {
-          final postulacionesResponse = await ApiService.getPostulacionesProfesional(widget.profesionalId);
-          if (postulacionesResponse['success']) {
-            final postulaciones = postulacionesResponse['postulaciones'] as List? ?? [];
-            
-            // Defensas donde está PENDIENTE - mostrar "esperando respuesta"
-            final postulacionesPendientes = postulaciones
-                .where((p) => (p['estado'] as String? ?? '').toLowerCase() == 'pendiente')
-                .map((p) => p['defensa_id'] as int)
-                .toSet();
-            
-            // Defensas donde está RECHAZADO - quitarlas de la lista (no puede postularse de nuevo)
-            final postulacionesRechazadas = postulaciones
-                .where((p) => (p['estado'] as String? ?? '').toLowerCase() == 'rechazado' || 
-                              (p['estado'] as String? ?? '').toLowerCase() == 'rechazada')
-                .map((p) => p['defensa_id'] as int)
-                .toSet();
-            
-            // Defensas donde está ACEPTADO - quitarlas de la lista
-            final postulacionesAceptadas = postulaciones
-                .where((p) => (p['estado'] as String? ?? '').toLowerCase() == 'aceptado' || 
-                              (p['estado'] as String? ?? '').toLowerCase() == 'aceptada')
-                .map((p) => p['defensa_id'] as int)
-                .toSet();
-            
-            // Filtrar defensas: quitar las aceptadas y rechazadas
-            final defensasFiltradas = defensasList.where((d) {
-              final id = d.id;
-              return !postulacionesAceptadas.contains(id) && !postulacionesRechazadas.contains(id);
-            }).toList();
-            
-            print('[v0] Postulaciones pendientes: $postulacionesPendientes');
-            print('[v0] Postulaciones rechazadas: $postulacionesRechazadas');
-            print('[v0] Defensas filtradas: ${defensasFiltradas.length}');
-            
-            setState(() {
-              _defensas = defensasFiltradas;
-              _postulatedDefensas = postulacionesPendientes;
-              _isLoading = false;
-            });
-          } else {
-            setState(() {
-              _defensas = defensasList;
-              _isLoading = false;
-            });
+      }
+
+      if (!mounted) return;
+
+      // 2. Obtener las postulaciones del profesional (cualquier estado)
+      final postulacionesResponse = await ApiService.getPostulacionesProfesional(widget.profesionalId);
+      Set<int> postuladas = {};
+
+      if (postulacionesResponse['success']) {
+        final postulaciones = postulacionesResponse['postulaciones'] as List? ?? [];
+        for (var p in postulaciones) {
+          final defensaId = p['defensa_id'] as int?;
+          if (defensaId != null) {
+            postuladas.add(defensaId);
           }
-        } catch (e) {
-          print('[v0] Error loading postulations: $e');
-          setState(() {
-            _defensas = defensasList;
-            _isLoading = false;
-          });
         }
       }
+
+      if (!mounted) return;
+
+      // 3. Filtrar defensas: excluir las que ya tienen postulación (cualquier estado)
+      final defensasFiltradas = todasLasDefensas.where((d) => !postuladas.contains(d.id)).toList();
+
+      setState(() {
+        _defensas = defensasFiltradas;
+        _postulatedDefensas = postuladas; // Opcional: aún se puede usar si quieres
+        _isLoading = false;
+      });
     } catch (e) {
-      print('[v0] Error loading defenses: $e');
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
   Future<void> _postularme(Defensa defensa) async {
+    if (!mounted) return;
+    
     try {
-      print('[v0] Postulating professional ${widget.profesionalId} to defense ${defensa.id}');
       final response = await ApiService.postularseDefensa(
         widget.profesionalId,
         defensa.id!,
       );
 
+      if (!mounted) return;
+
       if (response['success']) {
+        // Después de postular, eliminamos la defensa de la lista visible
         setState(() {
+          _defensas.removeWhere((d) => d.id == defensa.id);
+          // También podrías agregar el id a _postulatedDefensas si quieres mantenerlo
           _postulatedDefensas.add(defensa.id!);
         });
         ScaffoldMessenger.of(context).showSnackBar(
@@ -120,7 +107,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
         );
       }
     } catch (e) {
-      print('[v0] Error postulating: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
@@ -161,7 +148,6 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
   Widget _buildDefensaCard(Defensa defensa) {
     try {
       final dateFormat = DateFormat('dd/MM/yyyy');
-      final timeFormat = DateFormat('HH:mm');
 
       return Container(
         margin: EdgeInsets.only(bottom: 20),
@@ -170,7 +156,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 10,
               offset: Offset(0, 2),
             ),
@@ -188,7 +174,11 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
                     children: [
                       Expanded(
                         child: Text(
-                          defensa.nombreEstudiante.isNotEmpty ? defensa.nombreEstudiante : defensa.estudiante.isNotEmpty ? defensa.estudiante : 'Sin nombre',
+                          defensa.nombreEstudiante.isNotEmpty
+                              ? defensa.nombreEstudiante
+                              : defensa.estudiante.isNotEmpty
+                                  ? defensa.estudiante
+                                  : 'Sin nombre',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -235,7 +225,9 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
                   _buildInfoRow(
                     Icons.school,
                     'Universidad',
-                    defensa.universidadNombre.isNotEmpty ? defensa.universidadNombre : defensa.universidad,
+                    defensa.universidadNombre.isNotEmpty
+                        ? defensa.universidadNombre
+                        : defensa.universidad,
                   ),
                 ],
               ),
@@ -249,16 +241,10 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
               child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _postulatedDefensas.contains(defensa.id) 
-                    ? null 
-                    : () => _postularme(defensa),
+                  onPressed: () => _postularme(defensa), // Ya no está deshabilitado porque la defensa ya fue filtrada
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: _postulatedDefensas.contains(defensa.id)
-                      ? Colors.white
-                      : Color(0xFF4A90E2),
-                    foregroundColor: _postulatedDefensas.contains(defensa.id)
-                      ? Color(0xFF7F8C8D)
-                      : Colors.white,
+                    backgroundColor: Color(0xFF4A90E2),
+                    foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.only(
@@ -269,9 +255,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
                     padding: EdgeInsets.symmetric(vertical: 14),
                   ),
                   child: Text(
-                    _postulatedDefensas.contains(defensa.id)
-                      ? 'Esperando respuesta...'
-                      : 'Postularme',
+                    'Postularme',
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
                       fontSize: 15,
@@ -284,7 +268,6 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
         ),
       );
     } catch (e) {
-      print('[v0] Error building defensa card: $e');
       return Container(
         margin: EdgeInsets.only(bottom: 20),
         padding: EdgeInsets.all(16),

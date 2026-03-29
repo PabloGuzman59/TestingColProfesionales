@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import '../../../services/api_service.dart';
 
 class HistorialDefensasTab extends StatefulWidget {
@@ -36,6 +38,46 @@ class _HistorialDefensasTabState extends State<HistorialDefensasTab> {
     } catch (e) {
       debugPrint('[v0] Error loading historial: $e');
       setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _uploadCertificate(int postulacionId) async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.camera,
+        imageQuality: 85,
+      );
+
+      if (image != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Subiendo constancia...')),
+        );
+
+        final response = await ApiService.uploadAttendanceCertificate(
+          postulacionId,
+          image.path,
+        );
+
+        if (response['success']) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Constancia subida exitosamente'),
+              backgroundColor: Color(0xFF2FC66F),
+            ),
+          );
+          _loadHistorial();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(response['message'] ?? 'Error al subir')),
+          );
+        }
+      }
+    } catch (e) {
+      print('[v0] Error uploading certificate: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
@@ -173,6 +215,49 @@ class _HistorialDefensasTabState extends State<HistorialDefensasTab> {
                     ),
                     if (item['comprobante'] != null)
                       Icon(Icons.check_circle, color: Color(0xFF2FC66F), size: 16),
+                  ],
+                ),
+              ),
+            ],
+            if (item['estado'] == 'finalizado' && (item['constancia_asistencia'] == null || item['constancia_asistencia'] == '')) ...[
+              SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => _uploadCertificate(item['postulacion_id'] ?? 0),
+                  icon: Icon(Icons.camera_alt),
+                  label: Text('Subir Constancia de Asistencia'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFF4A90E2),
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (item['constancia_asistencia'] != null && item['constancia_asistencia'] != '') ...[
+              SizedBox(height: 12),
+              Container(
+                padding: EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Color(0xFF2FC66F).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.check_circle, color: Color(0xFF2FC66F), size: 18),
+                    SizedBox(width: 8),
+                    Text(
+                      'Constancia subida',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2FC66F),
+                      ),
+                    ),
                   ],
                 ),
               ),

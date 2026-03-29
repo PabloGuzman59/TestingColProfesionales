@@ -4,25 +4,34 @@ const { enviarEmail } = require("../services/emailService");
 
 // Create profesional
 const createProfesional = (req, res) => {
-  const { nombre, apellido, correo, telefono, especialidad, password, estado } = req.body;
+  // Agregar codigo_registro a la desestructuración
+  const { nombre, apellido, correo, telefono, especialidad, password, estado, codigo_registro } = req.body;
 
   if (!nombre || !apellido || !correo || !telefono || !password) {
     return res.status(400).json({ error: "Faltan campos requeridos" });
   }
 
   const hashedPassword = bcrypt.hashSync(password, 10);
-
   const profileEstado = estado || "aprobado";
 
-  const query = `
-  INSERT INTO usuarios 
-  (nombre, apellido, correo, telefono, password, rol, especialidad, estado, debe_cambiar_password)
-  VALUES (?, ?, ?, ?, ?, 'profesional', ?, ?, TRUE)
+    const query = `
+    INSERT INTO usuarios 
+    (nombre, apellido, correo, telefono, password, rol, especialidad, estado, debe_cambiar_password, codigo_registro)
+    VALUES (?, ?, ?, ?, ?, 'profesional', ?, ?, TRUE, ?)
   `;
 
   db.query(
     query,
-    [nombre, apellido, correo, telefono, hashedPassword, especialidad || null, profileEstado],
+    [
+      nombre,
+      apellido,
+      correo,
+      telefono,
+      hashedPassword,
+      especialidad || null,
+      profileEstado,
+      codigo_registro || null,  // Si no se envía, se guarda NULL
+    ],
     (err, result) => {
       if (err) {
         console.error("[ERROR] Database error:", err);

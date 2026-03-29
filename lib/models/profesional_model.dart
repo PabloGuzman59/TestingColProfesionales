@@ -8,6 +8,7 @@ class Profesional {
   final String contrasena; 
   final String estado; 
   final DateTime? fechaRegistro;
+  final String? codigoRegistro;
 
   // ELIMINADOS: fotoPerfil, documentoAcademico, universidad
 
@@ -21,6 +22,7 @@ class Profesional {
     this.contrasena = '',
     this.estado = 'pendiente',
     this.fechaRegistro,
+    this.codigoRegistro,
   });
 
   // Convert JSON to Profesional
@@ -36,6 +38,7 @@ class Profesional {
       fechaRegistro: json['fechaRegistro'] != null
           ? DateTime.parse(json['fechaRegistro'])
           : null,
+      codigoRegistro: json['codigo_registro'] as String? ?? json['codigoRegistro'] as String?,
       // IGNORADOS: fotoPerfil, documentoAcademico, universidad
     );
   }
@@ -52,6 +55,7 @@ class Profesional {
       'contrasena': contrasena,
       'estado': estado,
       'fechaRegistro': fechaRegistro?.toIso8601String(),
+      'codigo_registro': codigoRegistro,
       // ELIMINADOS: fotoPerfil, documentoAcademico, universidad
     };
   }
@@ -67,6 +71,7 @@ class Profesional {
     String? contrasena,
     String? estado,
     DateTime? fechaRegistro,
+    String? codigoRegistro,
   }) {
     return Profesional(
       id: id ?? this.id,
@@ -78,6 +83,7 @@ class Profesional {
       contrasena: contrasena ?? this.contrasena,
       estado: estado ?? this.estado,
       fechaRegistro: fechaRegistro ?? this.fechaRegistro,
+      codigoRegistro: codigoRegistro ?? this.codigoRegistro,
     );
   }
 

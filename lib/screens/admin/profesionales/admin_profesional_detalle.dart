@@ -6,10 +6,13 @@ import 'perfil_profesional.dart';
 class AdminProfesionalDetalleScreen extends StatefulWidget {
   final Profesional profesional;
 
-  AdminProfesionalDetalleScreen({required this.profesional});
+  const AdminProfesionalDetalleScreen({
+    super.key,
+    required this.profesional,
+  });
 
   @override
-  _AdminProfesionalDetalleScreenState createState() =>
+  State<AdminProfesionalDetalleScreen> createState() =>
       _AdminProfesionalDetalleScreenState();
 }
 
@@ -64,11 +67,12 @@ class _AdminProfesionalDetalleScreenState
         email: emailController.text,
         telefono: telefonoController.text,
         especialidad: especialidadController.text,
-
       );
 
-      await apiService.updateProfesional(
+      final response = await ApiService.updateProfesional(
           widget.profesional.id ?? 0, updatedProfesional);
+
+      if (!mounted) return;
 
       setState(() {
         isEditing = false;
@@ -78,13 +82,16 @@ class _AdminProfesionalDetalleScreenState
         SnackBar(content: Text('Profesional actualizado exitosamente')),
       );
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: ${e.toString()}')),
       );
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
@@ -191,7 +198,7 @@ class _AdminProfesionalDetalleScreenState
                       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
                         color: _getStatusColor(widget.profesional.estado)
-                            .withOpacity(0.15),
+                            .withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -229,8 +236,8 @@ class _AdminProfesionalDetalleScreenState
                       _buildInfoRow(Icons.phone_outlined, 'Teléfono',
                           widget.profesional.telefono),
                       SizedBox(height: 12),
-                      _buildInfoRow(Icons.calendar_today_outlined, 'Registro',
-                          '14/01/2024'),
+                      _buildInfoRow(Icons.badge_outlined, 'Código Registro',
+                          widget.profesional.codigoRegistro ?? 'No asignado'),
                     ],
                   ),
                 ),
@@ -337,7 +344,7 @@ class _AdminProfesionalDetalleScreenState
                                 Container(
                                   padding: EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: Color(0xFF2FC66F).withOpacity(0.1),
+                                    color: Color(0xFF2FC66F)                            .withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(
@@ -384,7 +391,7 @@ class _AdminProfesionalDetalleScreenState
                                 Container(
                                   padding: EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: Color(0xFFF5A623).withOpacity(0.1),
+                                    color: Color(0xFFF5A623)                            .withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Icon(

@@ -11,6 +11,7 @@ class Defensa {
   final String estado;
   final double? monto;
   final DateTime? fechaCreacion;
+  final DateTime? fechaFinalizacion;
   final int? maxProfesionales;
   final String? documentoAcademico; // NUEVO
 
@@ -27,6 +28,7 @@ class Defensa {
     this.estado = 'abierta',
     this.monto,
     this.fechaCreacion,
+    this.fechaFinalizacion,
     this.maxProfesionales = 3,
     this.documentoAcademico, // NUEVO
   })  : estudiante = estudiante ?? nombreEstudiante,
@@ -87,6 +89,11 @@ class Defensa {
           : json['created_at'] != null
               ? DateTime.parse(json['created_at'].toString())
               : null,
+      fechaFinalizacion: json['fechaFinalizacion'] != null
+          ? DateTime.parse(json['fechaFinalizacion'].toString())
+          : json['fecha_finalizacion'] != null
+              ? DateTime.parse(json['fecha_finalizacion'].toString())
+              : null,
       maxProfesionales: int.tryParse((json['maxProfesionales'] ?? json['max_profesionales'] ?? '3').toString()) ?? 3,
       documentoAcademico: json['documentoAcademico'] as String? ?? json['documento_academico'] as String?,
     );
@@ -106,6 +113,7 @@ class Defensa {
       'monto_interno': monto ?? 0,
       'max_profesionales': maxProfesionales ?? 3,
       'documento_academico': documentoAcademico, // NUEVO
+      'fecha_finalizacion': fechaFinalizacion?.toIso8601String(),
     };
   }
 
@@ -122,6 +130,7 @@ class Defensa {
     String? estado,
     double? monto,
     DateTime? fechaCreacion,
+    DateTime? fechaFinalizacion,
     int? maxProfesionales,
     String? documentoAcademico, // NUEVO
   }) {
@@ -138,6 +147,7 @@ class Defensa {
       estado: estado ?? this.estado,
       monto: monto ?? this.monto,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
+      fechaFinalizacion: fechaFinalizacion ?? this.fechaFinalizacion,
       maxProfesionales: maxProfesionales ?? this.maxProfesionales,
       documentoAcademico: documentoAcademico ?? this.documentoAcademico, // NUEVO
     );

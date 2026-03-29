@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:android_intent_plus/android_intent.dart';
+import 'dart:io';
 import '../../../services/api_service.dart';
 import '../../../models/postulacion_model.dart';
-import 'package:intl/intl.dart';
 
 class MisDefensasTab extends StatefulWidget {
   final int profesionalId;
@@ -18,6 +21,7 @@ class MisDefensasTab extends StatefulWidget {
 class _MisDefensasTabState extends State<MisDefensasTab> {
   List<Postulacion> _postulaciones = [];
   bool _isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -26,28 +30,35 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
   }
 
   Future<void> _loadPostulaciones() async {
+    if (!mounted) return;
+    
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
     try {
-      debugPrint('[v0] Loading postulaciones for professional: ${widget.profesionalId}');
       final response = await ApiService.getMisDefensas(widget.profesionalId);
-      debugPrint('[v0] Mis defensas response: $response');
+      
+      if (!mounted) return;
       
       if (response['success']) {
         final postulacionesList = (response['postulaciones'] as List)
             .map((p) => Postulacion.fromJson(p))
+            .where((p) => p.defensa != null)
+            // ONLY SHOW ACTIVE DEFENSES (NOT FINALIZED)
+            .where((p) {
+              final defensaEstado = (p.defensa?.estado ?? '').toLowerCase();
+              final isFinalized = defensaEstado == 'finalizado' || defensaEstado == 'finalizada';
+              return !isFinalized;
+            })
             .toList();
-        debugPrint('[v0] Total postulaciones loaded: ${postulacionesList.length}');
-        
-        // Ordenar por estado: aceptadas primero, luego rechazadas
+            
+        // Ordenar por estado: aceptadas primero, pendientes, luego rechazadas
         postulacionesList.sort((a, b) {
-          final aEstado = a.estado.toLowerCase();
-          final bEstado = b.estado.toLowerCase();
-          
-          final isAceptedA = (aEstado == 'aceptado' || aEstado == 'aceptada');
-          final isAceptedB = (bEstado == 'aceptado' || bEstado == 'aceptada');
-          
-          if (isAceptedA && !isAceptedB) return -1;
-          if (!isAceptedA && isAceptedB) return 1;
-          return 0;
+          final aEstado = _getEstadoPeso(a.estado);
+          final bEstado = _getEstadoPeso(b.estado);
+          return aEstado.compareTo(bEstado);
         });
         
         setState(() {
@@ -55,29 +66,141 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
           _isLoading = false;
         });
       } else {
-        debugPrint('[v0] Error in response: ${response['message']}');
-        setState(() => _isLoading = false);
+        setState(() {
+          _errorMessage = response['message'] ?? 'Error al cargar las defensas';
+          _isLoading = false;
+        });
       }
     } catch (e) {
-      debugPrint('[v0] Error loading my defenses: $e');
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _errorMessage = 'Error de conexión: ${e.toString()}';
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  int _getEstadoPeso(String estado) {
+    final estadoLower = estado.toLowerCase();
+    if (estadoLower == 'aceptado' || estadoLower == 'aceptada') return 0;
+    if (estadoLower == 'pendiente') return 1;
+    if (estadoLower == 'rechazado' || estadoLower == 'rechazada') return 2;
+    return 3;
+  }
+
+  Future<void> _abrirDocumento(String ruta) async {
+    try {
+      final file = File(ruta);
+      
+      if (!await file.exists()) {
+        _mostrarError('El archivo no existe en la ruta especificada');
+        return;
+      }
+
+      // Obtener el tipo MIME según la extensión
+      String mimeType = _getMimeType(ruta);
+      
+      // Para Android, usar android_intent_plus con FileProvider
+      if (Platform.isAndroid) {
+        // Obtener la autoridad del paquete
+        final packageName = 'com.example.colegio_profesionales'; // Reemplaza con tu package name real
+        
+        // Crear el Intent para abrir el archivo
+        final intent = AndroidIntent(
+          action: 'action_view',
+          type: mimeType,
+          data: ruta,
+          arguments: {
+            'android.intent.extra.STREAM': ruta,
+            'android.intent.extra.ALLOW_MULTIPLE': false,
+          },
+          package: 'android.intent.category.APP_DEFAULT', // Esto permite que el sistema elija la app
+        );
+        
+        await intent.launch();
+      } else {
+        // En iOS, usarías otro método (pero por ahora solo Android)
+        _mostrarError('Abrir archivos solo soportado en Android');
+      }
+    } catch (e) {
+      _mostrarError('Error al abrir el documento: $e');
+    }
+  }
+
+  String _getMimeType(String ruta) {
+    final extension = ruta.split('.').last.toLowerCase();
+    switch (extension) {
+      case 'pdf':
+        return 'application/pdf';
+      case 'doc':
+        return 'application/msword';
+      case 'docx':
+        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      case 'txt':
+        return 'text/plain';
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      default:
+        return 'application/octet-stream';
+    }
+  }
+
+  void _mostrarError(String mensaje) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(mensaje),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (_errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: Colors.red),
+              const SizedBox(height: 16),
+              Text(
+                _errorMessage!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.red),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _loadPostulaciones,
+                child: const Text('Reintentar'),
+              ),
+            ],
+          ),
+        ),
+      );
     }
 
     if (_postulaciones.isEmpty) {
       return RefreshIndicator(
-        onRefresh: () async => await _loadPostulaciones(),
-        child: SingleChildScrollView(
-          physics: AlwaysScrollableScrollPhysics(),
-          child: Container(
-            height: MediaQuery.of(context).size.height - 200,
-            child: Center(
+        onRefresh: _loadPostulaciones,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [
+            SizedBox(height: 50),
+            Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
@@ -87,20 +210,19 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                 ),
               ),
             ),
-          ),
+          ],
         ),
       );
     }
 
     return RefreshIndicator(
-      onRefresh: () async => await _loadPostulaciones(),
+      onRefresh: _loadPostulaciones,
       child: ListView.builder(
-        padding: EdgeInsets.all(18),
-        physics: AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(18),
+        physics: const AlwaysScrollableScrollPhysics(),
         itemCount: _postulaciones.length,
         itemBuilder: (context, index) {
           final postulacion = _postulaciones[index];
-          if (postulacion.defensa == null) return SizedBox.shrink();
           return _buildPostulacionCard(postulacion);
         },
       ),
@@ -109,25 +231,17 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
 
   Widget _buildPostulacionCard(Postulacion postulacion) {
     try {
-      final defensa = postulacion.defensa;
-      if (defensa == null) {
-        return Container(
-          margin: EdgeInsets.only(bottom: 20),
-          padding: EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.grey[100],
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Text('No hay información de la defensa disponible'),
-        );
-      }
-
+      final defensa = postulacion.defensa!;
+      final estadoLower = postulacion.estado.toLowerCase();
+      final bool esAceptado = estadoLower == 'aceptado' || estadoLower == 'aceptada';
+      final bool esRechazado = estadoLower == 'rechazado' || estadoLower == 'rechazada';
+      
       final dateFormat = DateFormat('dd/MM/yyyy');
       final Color statusColor = _getStatusColor(postulacion.estado);
       final String statusLabel = _getStatusLabel(postulacion.estado);
 
       return Container(
-        margin: EdgeInsets.only(bottom: 20),
+        margin: const EdgeInsets.only(bottom: 20),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
@@ -135,22 +249,23 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 10,
-              offset: Offset(0, 2),
+              offset: const Offset(0, 2),
             ),
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.all(20),
+          padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Header con nombre y estado
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
                       defensa.nombreEstudiante ?? defensa.estudiante ?? 'Sin nombre',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: Color(0xFF2C3E50),
@@ -158,7 +273,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                     ),
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: statusColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
@@ -174,59 +289,59 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                   ),
                 ],
               ),
-              SizedBox(height: 16),
+              
+              const SizedBox(height: 16),
+              
+              // Información básica
               _buildInfoRow(
                 Icons.assignment,
                 'Tipo',
                 defensa.tipoDocumento.isNotEmpty ? defensa.tipoDocumento : 'Tesis',
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               _buildInfoRow(
                 Icons.calendar_today,
                 'Fecha',
                 dateFormat.format(defensa.fecha),
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               _buildInfoRow(
                 Icons.access_time,
                 'Hora',
                 defensa.hora.isNotEmpty ? defensa.hora : '--:--',
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               _buildInfoRow(
                 Icons.location_on,
                 'Lugar',
                 defensa.lugar.isNotEmpty ? defensa.lugar : 'No especificado',
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               _buildInfoRow(
                 Icons.school,
                 'Universidad',
                 defensa.universidadNombre.isNotEmpty ? defensa.universidadNombre : defensa.universidad,
               ),
-              if (postulacion.estado.toLowerCase() == 'rechazado' || postulacion.estado.toLowerCase() == 'rechazada') ...[
-                SizedBox(height: 12),
-                if (postulacion.motivoRechazo != null && postulacion.motivoRechazo!.isNotEmpty) ...[
-                  _buildRechazoRow(postulacion.motivoRechazo!),
-                ],
+              
+              // Mostrar motivo de rechazo SOLO si está rechazado
+              if (esRechazado && postulacion.motivoRechazo != null && postulacion.motivoRechazo!.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _buildRechazoRow(postulacion.motivoRechazo!),
               ],
-              if (postulacion.estado.toLowerCase() == 'aceptado' || postulacion.estado.toLowerCase() == 'aceptada') ...[
-                if (defensa.documentoAcademico != null && defensa.documentoAcademico!.isNotEmpty) ...[
-                  SizedBox(height: 12),
-                  _buildDocumentoRow(defensa.documentoAcademico!),
-                ],
-                SizedBox(height: 12),
-                _buildConstanciaButton(postulacion),
+              
+              // Mostrar documento académico SOLO si está aceptado
+              if (esAceptado && defensa.documentoAcademico != null && defensa.documentoAcademico!.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _buildDocumentoRow(defensa.documentoAcademico!),
               ],
             ],
           ),
         ),
       );
     } catch (e) {
-      print('[v0] Error building postulacion card: $e');
       return Container(
-        margin: EdgeInsets.only(bottom: 20),
-        padding: EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 20),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.red[50],
           borderRadius: BorderRadius.circular(14),
@@ -236,55 +351,82 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
     }
   }
 
-
-
   Widget _buildDocumentoRow(String documento) {
+    final String nombreArchivo = documento.split('/').last;
+    final bool esPDF = nombreArchivo.toLowerCase().endsWith('.pdf');
+    final bool esWord = nombreArchivo.toLowerCase().endsWith('.doc') || 
+                        nombreArchivo.toLowerCase().endsWith('.docx');
+    
+    IconData icono;
+    Color color;
+    String tipo;
+    
+    if (esPDF) {
+      icono = Icons.picture_as_pdf;
+      color = Colors.red;
+      tipo = 'PDF';
+    } else if (esWord) {
+      icono = Icons.description;
+      color = Colors.blue;
+      tipo = 'Word';
+    } else {
+      icono = Icons.insert_drive_file;
+      color = const Color(0xFF4A90E2);
+      tipo = 'Documento';
+    }
+
     return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Documento: ${documento.split('/').last}'),
-            backgroundColor: Color(0xFF2FC66F),
-            duration: Duration(seconds: 2),
-          ),
-        );
-      },
+      onTap: () => _abrirDocumento(documento),
       child: Container(
-        padding: EdgeInsets.all(12),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Color(0xFFF5F5F5),
+          color: color.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Color(0xFF4A90E2), width: 1),
+          border: Border.all(color: color, width: 1),
         ),
         child: Row(
           children: [
-            Icon(Icons.description, color: Color(0xFF4A90E2), size: 20),
-            SizedBox(width: 12),
+            Icon(icono, color: color, size: 24),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Documento Académico',
+                    'Documento Académico ($tipo)',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF666666),
+                      color: color,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  const SizedBox(height: 2),
                   Text(
-                    documento.split('/').last,
+                    nombreArchivo,
                     style: TextStyle(
                       fontSize: 11,
-                      color: Color(0xFF4A90E2),
-                      decoration: TextDecoration.underline,
+                      color: color.withValues(alpha: 0.8),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
-            Icon(Icons.open_in_new, color: Color(0xFF4A90E2), size: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: const Text(
+                'ABRIR',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -293,21 +435,22 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
 
   Widget _buildRechazoRow(String motivo) {
     return Container(
-      padding: EdgeInsets.all(12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFFFFF3CD),
+        color: const Color(0xFFFFF3CD),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Color(0xFFF0AD4E), width: 1),
+        border: Border.all(color: const Color(0xFFF0AD4E), width: 1),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info, color: Color(0xFFF0AD4E), size: 20),
-          SizedBox(width: 12),
+          const Icon(Icons.info, color: Color(0xFFF0AD4E), size: 20),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Motivo del Rechazo',
                   style: TextStyle(
                     fontSize: 12,
@@ -315,14 +458,13 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                const SizedBox(height: 4),
                 Text(
                   motivo,
-                  style: TextStyle(
-                    fontSize: 11,
+                  style: const TextStyle(
+                    fontSize: 12,
                     color: Color(0xFF856404),
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -332,76 +474,27 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
     );
   }
 
-  Widget _buildConstanciaButton(Postulacion postulacion) {
-    final tieneConstancia = postulacion.constanciaAsistencia != null && 
-                            postulacion.constanciaAsistencia!.isNotEmpty;
-    
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton.icon(
-        onPressed: tieneConstancia ? null : () => _uploadConstancia(postulacion),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: tieneConstancia ? Color(0xFFE8F5E9) : Color(0xFF4CAF50),
-          foregroundColor: tieneConstancia ? Color(0xFF2E7D32) : Colors.white,
-          padding: EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        icon: Icon(tieneConstancia ? Icons.check_circle : Icons.cloud_upload),
-        label: Text(tieneConstancia ? 'Constancia Enviada' : 'Subir Constancia de Asistencia'),
-      ),
-    );
-  }
-
-  Future<void> _uploadConstancia(Postulacion postulacion) async {
-    try {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text('Subir Constancia de Asistencia'),
-          content: Text('Por favor sube una foto de tu asistencia a la defensa'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Subiendo constancia...'),
-                    backgroundColor: Color(0xFF4A90E2),
-                  ),
-                );
-              },
-              child: Text('Subir Foto'),
-            ),
-          ],
-        ),
-      );
-    } catch (e) {
-      print('[v0] Error: $e');
-    }
-  }
-
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: Color(0xFF4A90E2)),
-        SizedBox(width: 12),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            color: Color(0xFF7F8C8D),
-            fontWeight: FontWeight.w500,
+        Icon(icon, size: 18, color: const Color(0xFF4A90E2)),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 70,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: Color(0xFF7F8C8D),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             value,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 13,
               color: Color(0xFF2C3E50),
               fontWeight: FontWeight.w600,
@@ -414,13 +507,17 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
   }
 
   Color _getStatusColor(String estado) {
-    switch (estado) {
+    switch (estado.toLowerCase()) {
       case 'aceptado':
-        return Color(0xFF2FC66F);
+      case 'aceptada':
+        return const Color(0xFF2FC66F);
       case 'rechazado':
-        return Color(0xFFFF6B6B);
+      case 'rechazada':
+        return const Color(0xFFFF6B6B);
+      case 'pendiente':
+        return const Color(0xFFFFA500);
       default:
-        return Color(0xFFFFA500);
+        return const Color(0xFF999999);
     }
   }
 
@@ -429,14 +526,14 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
     switch (estadoLower) {
       case 'aceptado':
       case 'aceptada':
-        return 'Aceptado';
+        return 'ACEPTADO';
       case 'rechazado':
       case 'rechazada':
-        return 'Rechazado';
+        return 'RECHAZADO';
       case 'pendiente':
-        return 'Pendiente';
+        return 'PENDIENTE';
       default:
-        return 'En revisión';
+        return 'EN REVISIÓN';
     }
   }
 }

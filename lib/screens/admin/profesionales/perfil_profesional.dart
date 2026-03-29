@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../services/api_service.dart';
 import '../../../models/profesional_model.dart';
-import '../../../models/horario_model.dart';
 
 class PerfilProfesional extends StatefulWidget {
   final int profesionalId;
 
-  const PerfilProfesional({
-    required this.profesionalId,
-  });
+  const PerfilProfesional({required this.profesionalId});
 
   @override
   _PerfilProfesionalState createState() => _PerfilProfesionalState();
@@ -32,20 +29,33 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
 
   Future<Map<String, dynamic>> _fetchProfesionalData() async {
     try {
-      // Get profesional details
       final profesionalResult = await apiService.getProfesional(widget.profesionalId);
-      print('[v0] Profesional data: $profesionalResult');
-      
-      // Get profesional horarios (using static method)
       final horariosResult = await ApiService.getHorarios(widget.profesionalId);
-      print('[v0] Horarios result: $horariosResult');
-      
+      final historialResult = await ApiService.getDefensasHistorial(widget.profesionalId);
+
+      // Calculate total earned and pending
+      final historial = historialResult['historial'] as List? ?? [];
+      double totalGanado = 0;
+      double pendiente = 0;
+
+      for (var h in historial) {
+        final monto = (h['monto'] as num?)?.toDouble() ?? 0;
+        final estadoPago = h['estado_pago'] as String? ?? '';
+        if (estadoPago.toLowerCase() == 'pagado') {
+          totalGanado += monto;
+        } else {
+          pendiente += monto;
+        }
+      }
+
       return {
         'profesional': profesionalResult,
         'horarios': horariosResult['horarios'] ?? [],
+        'historial': historial,
+        'totalGanado': totalGanado,
+        'pendiente': pendiente,
       };
     } catch (e) {
-      print('[v0] Error in _fetchProfesionalData: $e');
       throw Exception('Error loading profesional data: $e');
     }
   }
@@ -54,11 +64,11 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Perfil Profesional"),
-        backgroundColor: Colors.transparent,
+        title: Text('Panel Profesional'),
+        backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back),
+          icon: Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -70,9 +80,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Text('Error: ${snapshot.error}'),
-            );
+            return Center(child: Text('Error: ${snapshot.error}'));
           }
 
           if (!snapshot.hasData) {
@@ -82,125 +90,481 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
           final data = snapshot.data!;
           final profesional = data['profesional'] as Map<String, dynamic>;
           final horarios = data['horarios'] as List<dynamic>;
+          final historial = data['historial'] as List<dynamic>;
+          final totalGanado = data['totalGanado'] as double;
+          final pendiente = data['pendiente'] as double;
 
           final nombre = profesional['nombre'] ?? 'N/A';
           final apellido = profesional['apellido'] ?? '';
           final especialidad = profesional['especialidad'] ?? 'N/A';
           final email = profesional['correo'] ?? 'N/A';
           final telefono = profesional['telefono'] ?? 'N/A';
+          final codigoRegistro = profesional['codigo_registro'] ?? 'No asignado';
+          final estado = profesional['estado'] ?? 'pendiente';
 
           return SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.all(20),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundColor: Color(0xFF4A90E2),
-                    child: Icon(Icons.person, size: 50, color: Colors.white),
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    "$nombre $apellido",
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    especialidad,
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Color(0xFF666666),
-                    ),
-                  ),
-                  SizedBox(height: 24),
-                  
-                  // Contact Info Card
-                  Card(
-                    elevation: 0,
-                    color: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: Color(0xFFE0E0E0)),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Información de Contacto',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
+                  // Profile Header
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 35,
+                        backgroundColor: Color(0xFF4A90E2),
+                        child: Text(
+                          nombre.isNotEmpty ? nombre[0].toUpperCase() : 'P',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
                           ),
-                          SizedBox(height: 12),
-                          _contactInfoRow('Email:', email),
-                          SizedBox(height: 8),
-                          _contactInfoRow('Teléfono:', telefono),
-                        ],
+                        ),
                       ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$nombre $apellido',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF2C3E50),
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              especialidad,
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: Color(0xFF7F8C8D),
+                              ),
+                            ),
+                            SizedBox(height: 6),
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: estado.toLowerCase() == 'aprobado'
+                                    ? Color(0xFF4A90E2).withOpacity(0.1)
+                                    : Color(0xFFFFA500).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                estado,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: estado.toLowerCase() == 'aprobado'
+                                      ? Color(0xFF4A90E2)
+                                      : Color(0xFFFFA500),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 20),
+
+                  // Contact Info
+                  Container(
+                    padding: EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Color(0xFFF5F5F5),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Información de Contacto',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2C3E50),
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        _infoRow('Email:', email),
+                        SizedBox(height: 8),
+                        _infoRow('Teléfono:', telefono),
+                        SizedBox(height: 8),
+                        _infoRow('Código Registro:', codigoRegistro),
+                      ],
                     ),
                   ),
                   SizedBox(height: 20),
 
-                  // Horarios Disponibles
-                  Card(
-                    elevation: 0,
-                    color: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: BorderSide(color: Color(0xFFE0E0E0)),
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Horarios Disponibles',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                  // Earnings Cards
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Color(0xFF2FC66F).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Color(0xFF2FC66F).withOpacity(0.3),
                             ),
                           ),
-                          SizedBox(height: 12),
-                          if (horarios.isEmpty)
-                            Text(
-                              'Sin horarios configurados',
-                              style: TextStyle(
-                                color: Color(0xFF999999),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.account_balance_wallet,
+                                color: Color(0xFF2FC66F),
+                                size: 28,
                               ),
-                            )
-                          else
-              Column(
-                children: horarios.map<Widget>((h) {
-                  final dia = h['dia'] ?? 'N/A';
-                  final horaInicio = h['hora_inicio'] ?? 'N/A';
-                  final horaFin = h['hora_fin'] ?? 'N/A';
-                  return Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        Icon(Icons.access_time, size: 20, color: Color(0xFF4A90E2)),
-                        SizedBox(width: 12),
-                        Text(
-                          '$dia - $horaInicio a $horaFin',
-                          style: TextStyle(fontSize: 14),
+                              SizedBox(height: 8),
+                              Text(
+                                'Total Ganado',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF7F8C8D),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Bs. ${totalGanado.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2FC66F),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ],
-                    ),
-                  );
-                }).toList(),
-              ),
-                        ],
                       ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFFFA500).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Color(0xFFFFA500).withOpacity(0.3),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.pending_actions,
+                                color: Color(0xFFFFA500),
+                                size: 28,
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Pendiente',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF7F8C8D),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Bs. ${pendiente.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFFFA500),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 20),
+
+                  // Horarios Disponibles
+                  Text(
+                    'Horarios Disponibles',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2C3E50),
                     ),
                   ),
+                  SizedBox(height: 12),
+                  if (horarios.isEmpty)
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Color(0xFFF5F5F5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Sin horarios configurados',
+                          style: TextStyle(
+                            color: Color(0xFF999999),
+                          ),
+                        ),
+                      ),
+                    )
+                  else
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Color(0xFFF5F5F5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        children: horarios.map<Widget>((h) {
+                          final dia = h['dia'] ?? 'N/A';
+                          final horaInicio = h['hora_inicio'] ?? 'N/A';
+                          final horaFin = h['hora_fin'] ?? 'N/A';
+                          final isLast = horarios.last == h;
+
+                          return Column(
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.all(12),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.access_time,
+                                      size: 18,
+                                      color: Color(0xFF4A90E2),
+                                    ),
+                                    SizedBox(width: 12),
+                                    Text(
+                                      '$dia  $horaInicio - $horaFin',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Color(0xFF2C3E50),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (!isLast)
+                                Divider(
+                                  height: 1,
+                                  color: Color(0xFFE0E0E0),
+                                  indent: 42,
+                                ),
+                            ],
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  SizedBox(height: 20),
+
+                  // Historial
+                  Text(
+                    'Historial de Defensas (${historial.length})',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2C3E50),
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  if (historial.isEmpty)
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Color(0xFFF5F5F5),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Sin defensas completadas',
+                          style: TextStyle(color: Color(0xFF999999)),
+                        ),
+                      ),
+                    )
+                  else
+                    Column(
+                      children: historial.map<Widget>((h) {
+                        final estudiante = h['estudiante'] ?? 'N/A';
+                        final fecha = h['fecha'] ?? 'N/A';
+                        final monto = (h['monto'] as num?)?.toDouble() ?? 0;
+                        final estadoPago = h['estado_pago'] as String? ?? 'Pendiente';
+                        final constancia = h['constancia_asistencia'];
+                        final comprobante = h['comprobante'];
+                        final hasDocuments = (constancia != null && constancia.toString().isNotEmpty) ||
+                            (comprobante != null && comprobante.toString().isNotEmpty);
+
+                        return Container(
+                          margin: EdgeInsets.only(bottom: 12),
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Color(0xFFE0E0E0)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          estudiante,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: Color(0xFF2C3E50),
+                                          ),
+                                        ),
+                                        SizedBox(height: 4),
+                                        Text(
+                                          fecha,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Color(0xFF7F8C8D),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: estadoPago.toLowerCase() == 'pagado'
+                                          ? Color(0xFF2FC66F).withOpacity(0.1)
+                                          : Color(0xFFFFA500).withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Text(
+                                      estadoPago,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: estadoPago.toLowerCase() == 'pagado'
+                                            ? Color(0xFF2FC66F)
+                                            : Color(0xFFFFA500),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 12),
+                              if (monto > 0)
+                                Text(
+                                  'Monto: Bs. ${monto.toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF2C3E50),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              if (monto > 0) SizedBox(height: 12),
+                              if (hasDocuments)
+                                Row(
+                                  children: [
+                                    if (constancia != null && constancia.toString().isNotEmpty)
+                                      GestureDetector(
+                                        onTap: () {
+                                          _showDocumentModal(
+                                            context,
+                                            'Constancia de Asistencia',
+                                            constancia.toString(),
+                                            true,
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Color(0xFF2FC66F).withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(
+                                              color: Color(0xFF2FC66F).withOpacity(0.3),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.check_circle,
+                                                size: 14,
+                                                color: Color(0xFF2FC66F),
+                                              ),
+                                              SizedBox(width: 6),
+                                              Text(
+                                                'Constancia',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Color(0xFF2FC66F),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    SizedBox(width: 8),
+                                    if (comprobante != null && comprobante.toString().isNotEmpty)
+                                      GestureDetector(
+                                        onTap: () {
+                                          _showDocumentModal(
+                                            context,
+                                            'Comprobante de Pago',
+                                            comprobante.toString(),
+                                            false,
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Color(0xFF4A90E2).withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(
+                                              color: Color(0xFF4A90E2).withOpacity(0.3),
+                                            ),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.receipt,
+                                                size: 14,
+                                                color: Color(0xFF4A90E2),
+                                              ),
+                                              SizedBox(width: 6),
+                                              Text(
+                                                'Comprobante',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Color(0xFF4A90E2),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
                 ],
               ),
             ),
@@ -210,12 +574,13 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
     );
   }
 
-  Widget _contactInfoRow(String label, String value) {
+  Widget _infoRow(String label, String value) {
     return Row(
       children: [
         Text(
           label,
           style: TextStyle(
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: Color(0xFF666666),
           ),
@@ -225,11 +590,86 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
           child: Text(
             value,
             style: TextStyle(
+              fontSize: 12,
               color: Color(0xFF2C3E50),
             ),
+            overflow: TextOverflow.ellipsis,
           ),
         ),
       ],
+    );
+  }
+
+  void _showDocumentModal(
+    BuildContext context,
+    String title,
+    String content,
+    bool isConstancia,
+  ) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isConstancia
+                      ? Color(0xFF2FC66F).withOpacity(0.1)
+                      : Color(0xFF4A90E2).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          isConstancia ? Icons.check_circle : Icons.receipt,
+                          color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                          size: 20,
+                        ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Nombre del archivo:',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      content,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Color(0xFF2C3E50),
+                        fontFamily: 'monospace',
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 3,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cerrar'),
+          ),
+        ],
+      ),
     );
   }
 }

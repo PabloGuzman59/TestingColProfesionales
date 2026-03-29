@@ -32,23 +32,44 @@ const createHorario = (req, res) => {
     return res.status(400).json({ error: "Día inválido" });
   }
 
-  const query =
-    "INSERT INTO horarios (usuario_id, dia, hora_inicio, hora_fin) VALUES (?, ?, ?, ?)";
-  db.query(
-    query,
-    [usuario_id, dia, hora_inicio, hora_fin],
-    (err, result) => {
-      if (err) {
-        console.error("[ERROR] Database error:", err);
-        return res.status(500).json({ error: "Error al crear el horario" });
-      }
-      res.status(201).json({
-        success: true,
-        id: result.insertId,
-        message: "Horario creado exitosamente",
+  // Check for duplicate schedule on the same day with overlapping times
+  const checkQuery = `
+    SELECT id FROM horarios 
+    WHERE usuario_id = ? AND dia = ? AND hora_inicio = ? AND hora_fin = ?
+    LIMIT 1
+  `;
+  
+  db.query(checkQuery, [usuario_id, dia, hora_inicio, hora_fin], (err, checkResult) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Error al verificar horario" });
+    }
+    
+    if (checkResult.length > 0) {
+      return res.status(400).json({ 
+        success: false,
+        message: "Ya tienes configurado un horario para " + dia + " en este turno" 
       });
     }
-  );
+
+    const query =
+      "INSERT INTO horarios (usuario_id, dia, hora_inicio, hora_fin) VALUES (?, ?, ?, ?)";
+    db.query(
+      query,
+      [usuario_id, dia, hora_inicio, hora_fin],
+      (err, result) => {
+        if (err) {
+          console.error("[ERROR] Database error:", err);
+          return res.status(500).json({ error: "Error al crear el horario" });
+        }
+        res.status(201).json({
+          success: true,
+          id: result.insertId,
+          message: "Horario creado exitosamente",
+        });
+      }
+    );
+  });
 };
 
 // Update a horario

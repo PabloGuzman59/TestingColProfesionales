@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../services/api_service.dart';
 import '../../../models/postulacion_model.dart';
 import '../../../models/profesional_model.dart';
+import '../../../models/defensa_model.dart';
 
 class AdminPostulantesScreen extends StatefulWidget {
   final int defensaId;
@@ -19,12 +20,134 @@ class _AdminPostulantesScreenState extends State<AdminPostulantesScreen>
   late TabController _tabController;
   final ApiService apiService = ApiService();
 
+  Defensa? _defensa;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     futurePostulantes = apiService.getDefensaPostulantes(widget.defensaId);
-    futureProfesionalesDisponibles = apiService.getProfesionales();
+    // Inicializar con Future vacío para evitar error de late
+    futureProfesionalesDisponibles = Future.value([]);
+    _loadDefensaAndProfesionales();
+  }
+
+  Future<void> _loadDefensaAndProfesionales() async {
+    try {
+      final defensa = await apiService.getDefensaById(widget.defensaId);
+      if (mounted) {
+        setState(() {
+          _defensa = defensa;
+          futureProfesionalesDisponibles = _getProfesionalesDisponibles();
+        });
+      }
+    } catch (e) {
+      print('[ERROR] No se pudo cargar la defensa: $e');
+      if (mounted) {
+        setState(() {
+          futureProfesionalesDisponibles = Future.value([]);
+        });
+      }
+    }
+  }
+
+  // Normaliza el nombre del día: quita tildes y pasa a minúsculas
+  String _normalizeDay(String day) {
+    final Map<String, String> accents = {
+      'á': 'a',
+      'é': 'e',
+      'í': 'i',
+      'ó': 'o',
+      'ú': 'u',
+    };
+    String normalized = day.toLowerCase();
+    accents.forEach((key, value) {
+      normalized = normalized.replaceAll(key, value);
+    });
+    return normalized;
+  }
+
+  String _getDayInSpanish(int weekday) {
+    const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    return days[weekday - 1];
+  }
+
+  Future<List<Profesional>> _getProfesionalesDisponibles() async {
+    try {
+      if (_defensa == null) return [];
+
+      final diaDefensa = _getDayInSpanish(_defensa!.fecha.weekday);
+      // Asegurar que hora sea String, incluso si es null
+      final horaDefensa = _defensa!.hora?.trim() ?? '';
+      print('Defensa ID: ${widget.defensaId}');
+      print('Día defensa (original): $diaDefensa');
+      print('Hora defensa: "$horaDefensa"');
+
+      // Determinar si filtramos por hora o no
+      bool filtrarPorHora = horaDefensa.isNotEmpty;
+      int? horaDefensaMinutos;
+
+      if (filtrarPorHora) {
+        List<String> horaParts = horaDefensa.split(':');
+        if (horaParts.length >= 2) {
+          horaDefensaMinutos = int.parse(horaParts[0]) * 60 + int.parse(horaParts[1]);
+        } else {
+          filtrarPorHora = false;
+          print('Hora de defensa con formato inválido, se ignora filtro de hora');
+        }
+      } else {
+        print('Hora de defensa vacía, solo se filtrará por día');
+      }
+
+      final allProfesionales = await apiService.getProfesionales();
+      final postulantes = await apiService.getDefensaPostulantes(widget.defensaId);
+      final alreadyAssignedIds = postulantes.map((p) => p.profesionalId).toSet();
+
+      final disponibles = <Profesional>[];
+
+      for (final prof in allProfesionales) {
+        if (alreadyAssignedIds.contains(prof.id)) continue;
+        if (prof.estado?.toLowerCase() != 'aprobado') continue;
+
+        final horariosResponse = await ApiService.getHorarios(prof.id ?? 0);
+        final horarios = horariosResponse['horarios'] as List? ?? [];
+
+        bool tieneCoincidencia = false;
+        for (final horario in horarios) {
+          final diaHorario = horario['dia'] as String? ?? '';
+          if (_normalizeDay(diaHorario) != _normalizeDay(diaDefensa)) continue;
+
+          if (!filtrarPorHora) {
+            // Si no filtramos por hora, cualquier horario en el día sirve
+            tieneCoincidencia = true;
+            break;
+          }
+
+          // Filtro por hora
+          final horaInicio = horario['hora_inicio'] as String? ?? '';
+          final horaFin = horario['hora_fin'] as String? ?? '';
+          final inicioParts = horaInicio.split(':');
+          final finParts = horaFin.split(':');
+          if (inicioParts.length < 2 || finParts.length < 2) continue;
+
+          int inicioMinutos = int.parse(inicioParts[0]) * 60 + int.parse(inicioParts[1]);
+          int finMinutos = int.parse(finParts[0]) * 60 + int.parse(finParts[1]);
+
+          if (horaDefensaMinutos! >= inicioMinutos && horaDefensaMinutos <= finMinutos) {
+            tieneCoincidencia = true;
+            break;
+          }
+        }
+
+        if (tieneCoincidencia) disponibles.add(prof);
+      }
+
+      print('Total disponibles encontrados: ${disponibles.length}');
+      return disponibles;
+    } catch (e) {
+      print('[ERROR] en _getProfesionalesDisponibles: $e');
+      return [];
+    }
   }
 
   @override
@@ -77,16 +200,13 @@ class _AdminPostulantesScreenState extends State<AdminPostulantesScreen>
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Center(child: CircularProgressIndicator());
         }
-
         if (snapshot.hasError) {
           return Center(child: Text('Error: ${snapshot.error}'));
         }
-
         final postulantes = snapshot.data ?? [];
         if (postulantes.isEmpty) {
           return Center(child: Text('No hay postulantes'));
         }
-
         return RefreshIndicator(
           onRefresh: () async => _refreshPostulantes(),
           child: ListView.builder(
@@ -200,20 +320,27 @@ class _AdminPostulantesScreenState extends State<AdminPostulantesScreen>
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Center(child: CircularProgressIndicator());
         }
-
         if (snapshot.hasError) {
           return Center(child: Text('Error: ${snapshot.error}'));
         }
-
         final profesionales = snapshot.data ?? [];
         if (profesionales.isEmpty) {
-          return Center(child: Text('No hay profesionales disponibles'));
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: Text(
+                'No hay profesionales disponibles con horarios que coincidan con la fecha y hora de esta defensa.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
         }
-
         return RefreshIndicator(
-          onRefresh: () async => setState(() {
-            futureProfesionalesDisponibles = apiService.getProfesionales();
-          }),
+          onRefresh: () async {
+            setState(() {
+              futureProfesionalesDisponibles = _getProfesionalesDisponibles();
+            });
+          },
           child: ListView.builder(
             padding: EdgeInsets.all(16),
             itemCount: profesionales.length,
@@ -302,7 +429,7 @@ class _AdminPostulantesScreenState extends State<AdminPostulantesScreen>
 
   Future<void> _rejectPostulante(int postulacionId, String nombreProfesional) async {
     String motivo = '';
-    showDialog(
+    final shouldReject = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text('Rechazar Postulante'),
@@ -315,63 +442,62 @@ class _AdminPostulantesScreenState extends State<AdminPostulantesScreen>
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: Text('Cancelar'),
           ),
           TextButton(
-            onPressed: () async {
-              try {
-                await apiService.updatePostulacionWithMotivo(
-                  postulacionId,
-                  'rechazado',
-                  motivo,
-                );
-                if (mounted) {
-                  Navigator.pop(dialogContext);
-                  _refreshPostulantes();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('$nombreProfesional rechazado'),
-                      backgroundColor: Color(0xFFE74C3C),
-                    ),
-                  );
-                }
-              } catch (e) {
-                if (mounted) {
-                  Navigator.pop(dialogContext);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
-              }
-            },
+            onPressed: () => Navigator.pop(dialogContext, true),
             child: Text('Rechazar', style: TextStyle(color: Color(0xFFE74C3C))),
           ),
         ],
       ),
     );
+
+    if (shouldReject != true || !mounted) return;
+
+    try {
+      await apiService.updatePostulacionWithMotivo(
+        postulacionId,
+        'rechazado',
+        motivo,
+      );
+      if (mounted) {
+        _refreshPostulantes();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$nombreProfesional rechazado'),
+            backgroundColor: Color(0xFFE74C3C),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _assignProfesionalToDefensa(int profesionalId, String nombre) async {
     try {
-      final response = await apiService.createPostulacion(widget.defensaId, profesionalId);
-      if (response['success'] ?? false) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('$nombre asignado a la defensa'),
-              backgroundColor: Color(0xFF2FC66F),
-              duration: Duration(seconds: 2),
-            ),
-          );
-          _refreshPostulantes();
-        }
+      final response = await ApiService.postularseDefensa(profesionalId, widget.defensaId);
+      if (!mounted) return;
+      if (response['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('$nombre asignado a la defensa'),
+            backgroundColor: Color(0xFF2FC66F),
+          ),
+        );
+        _refreshPostulantes();
+        setState(() {
+          futureProfesionalesDisponibles = _getProfesionalesDisponibles();
+        });
       } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error: ${response['message'] ?? 'Error desconocido'}')),
-          );
-        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: ${response['message'] ?? 'Error desconocido'}')),
+        );
       }
     } catch (e) {
       if (mounted) {
@@ -379,8 +505,6 @@ class _AdminPostulantesScreenState extends State<AdminPostulantesScreen>
           SnackBar(content: Text('Error al asignar: $e')),
         );
       }
-    }
-  }
     }
   }
 

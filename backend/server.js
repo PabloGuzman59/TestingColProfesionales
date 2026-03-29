@@ -3,6 +3,9 @@ const cors = require("cors");
 const bodyParser = require("body-parser");
 const path = require("path");
 
+// Initialize upload directories
+require("./init_uploads.js");
+
 // Load .env file if it exists
 try {
   require("dotenv").config();
@@ -27,6 +30,10 @@ app.use("/api/profesionales", require("./routes/profesionales"));
 app.use("/api/pagos", require("./routes/pagos"));
 app.use("/api/horarios", require("./routes/horarios"));
 app.use("/api/postulaciones", require("./routes/postulacionesRoutes"));
+
+// Historial route for defense history
+const { getDefensasHistorial } = require("./controllers/postulacionesController");
+app.get("/api/historial/:profesionalId", getDefensasHistorial);
 
 // Error handling middleware
 app.use((err, req, res, next) => {

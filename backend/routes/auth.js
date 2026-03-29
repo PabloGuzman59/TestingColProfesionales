@@ -67,13 +67,20 @@ router.post("/login", (req, res) => {
 
 // Register endpoint
 router.post("/register", async (req, res) => {
-  const { nombre, apellido, correo, password, telefono, rol, especialidad } =
+  const { nombre, apellido, correo, password, telefono, rol, especialidad, codigo_registro } =
     req.body;
 
   // Validate input
   if (!nombre || !apellido || !correo || !password || !rol) {
     return res.status(400).json({
       error: "Nombre, apellido, correo, password y rol son requeridos"
+    });
+  }
+
+  // Validate registration code for professionals
+  if (rol === 'profesional' && !codigo_registro) {
+    return res.status(400).json({
+      error: "Código de registro es requerido para profesionales"
     });
   }
 
@@ -92,24 +99,34 @@ router.post("/register", async (req, res) => {
       // Hash password
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      // Insert user
-      db.query(
-        `INSERT INTO usuarios (nombre, apellido, correo, telefono, password, rol, especialidad, estado)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')`,
-        [nombre, apellido, correo, telefono, hashedPassword, rol, especialidad],
-        (err, result) => {
-          if (err) {
-            console.error("[ERROR] Database error:", err);
-            return res.status(500).json({ error: "Error al registrar el usuario" });
-          }
+      // Build query based on role
+      let query, params;
+      if (rol === 'profesional' && codigo_registro) {
+        query = `INSERT INTO usuarios (nombre, apellido, correo, telefono, password, rol, especialidad, codigo_registro, estado)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pendiente')`;
+        params = [nombre, apellido, correo, telefono, hashedPassword, rol, especialidad, codigo_registro];
+      } else {
+        query = `INSERT INTO usuarios (nombre, apellido, correo, telefono, password, rol, especialidad, estado)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 'pendiente')`;
+        params = [nombre, apellido, correo, telefono, hashedPassword, rol, especialidad];
+      }
 
-          res.status(201).json({
-            success: true,
-            message: "Usuario registrado exitosamente",
-            userId: result.insertId
-          });
+      // Insert user
+      db.query(query, params, (err, result) => {
+        if (err) {
+          console.error("[ERROR] Database error:", err);
+          if (err.code === 'ER_DUP_ENTRY') {
+            return res.status(400).json({ error: "Ese código de registro ya ha sido usado" });
+          }
+          return res.status(500).json({ error: "Error al registrar el usuario" });
         }
-      );
+
+        res.status(201).json({
+          success: true,
+          message: "Usuario registrado exitosamente",
+          userId: result.insertId
+        });
+      });
     });
   } catch (error) {
     console.error("[ERROR] Register error:", error);

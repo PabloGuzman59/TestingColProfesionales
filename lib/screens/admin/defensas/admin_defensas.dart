@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart'; // <-- AÑADIDO: necesario para DateFormat
 import '../../../services/api_service.dart';
 import '../../../models/defensa_model.dart';
 import 'admin_editar_defensa.dart';
 import 'admin_postulantes.dart';
 
 class AdminDefensasScreen extends StatefulWidget {
+  const AdminDefensasScreen({Key? key}) : super(key: key);
+
   @override
-  _AdminDefensasScreenState createState() => _AdminDefensasScreenState();
+  State<AdminDefensasScreen> createState() => _AdminDefensasScreenState();
 }
 
 class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
@@ -59,66 +62,85 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
     }
   }
 
-  void _completeDefensa(Defensa defensa) async {
+  void _completeDefensa(Defensa defensa) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text('Marcar Defensa como Completada'),
-        content: Text('¿Desea marcar esta defensa como completada?'),
+        content: Text('¿Desea marcar esta defensa como finalizada? Se registrará la fecha y hora actual.'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text('Cancelar'),
           ),
           TextButton(
             onPressed: () async {
+              final nav = Navigator.of(dialogContext);
+              final messenger = ScaffoldMessenger.of(dialogContext);
               try {
-                final updatedDefensa = defensa.copyWith(estado: 'finalizado');
+                final DateTime? now = DateTime.now();
+                final updatedDefensa = defensa.copyWith(
+                  estado: 'finalizado',
+                  fechaFinalizacion: now,
+                );
                 await apiService.updateDefensa(defensa.id ?? 0, updatedDefensa);
-                Navigator.pop(context);
-                _refreshDefensas();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Defensa completada')),
-                );
+                if (mounted) {
+                  nav.pop();
+                  _refreshDefensas();
+                  messenger.showSnackBar(
+                    SnackBar(
+                      content: Text('Defensa marcada como finalizada'),
+                      backgroundColor: Color(0xFF2FC66F),
+                    ),
+                  );
+                }
               } catch (e) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error al completar')),
-                );
+                if (mounted) {
+                  nav.pop();
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('Error al completar: $e')),
+                  );
+                }
               }
             },
-            child: Text('Completar', style: TextStyle(color: Color(0xFF2FC66F))),
+            child: Text('Finalizar', style: TextStyle(color: Color(0xFF2FC66F))),
           ),
         ],
       ),
     );
   }
 
-  void _deleteDefensa(int id) async {
+  void _deleteDefensa(int id) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text('Eliminar Defensa'),
-        content: Text('¿Está seguro que desea eliminar esta defensa?'),
+        content: Text('¿Está seguro de que desea eliminar esta defensa?'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: Text('Cancelar'),
           ),
           TextButton(
             onPressed: () async {
+              final nav = Navigator.of(dialogContext);
+              final messenger = ScaffoldMessenger.of(dialogContext);
               try {
                 await apiService.deleteDefensa(id);
-                Navigator.pop(context);
-                _refreshDefensas();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Defensa eliminada')),
-                );
+                if (mounted) {
+                  nav.pop();
+                  _refreshDefensas();
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('Defensa eliminada')),
+                  );
+                }
               } catch (e) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Error al eliminar')),
-                );
+                if (mounted) {
+                  nav.pop();
+                  messenger.showSnackBar(
+                    SnackBar(content: Text('Error al eliminar')),
+                  );
+                }
               }
             },
             child: Text('Eliminar', style: TextStyle(color: Colors.red)),
@@ -178,7 +200,10 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                       backgroundColor: Color(0xFF4A90E2),
                       padding: EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                          color: Colors.grey.withValues(alpha: 0.1),
+                        ),
                       ),
                     ),
                     child: Text(
@@ -219,7 +244,7 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                               side: BorderSide(
-                                color: Colors.grey.withOpacity(0.1),
+                                color: Colors.grey.withValues(alpha: 0.1),
                               ),
                             ),
                             child: InkWell(
@@ -262,15 +287,19 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                             vertical: 5,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Color(0xFF2FC66F).withOpacity(0.1),
+                                            color: defensa.estado == 'finalizado' 
+                                              ? Color(0xFF2FC66F).withValues(alpha: 0.1)
+                                              : Color(0xFF4A90E2).withValues(alpha: 0.1),
                                             borderRadius: BorderRadius.circular(20),
                                           ),
                                           child: Text(
-                                            'Abierta',
+                                            defensa.estado == 'finalizado' ? 'Finalizada' : 'Abierta',
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
-                                              color: Color(0xFF2FC66F),
+                                              color: defensa.estado == 'finalizado'
+                                                ? Color(0xFF2FC66F)
+                                                : Color(0xFF4A90E2),
                                             ),
                                           ),
                                         ),
@@ -282,11 +311,14 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                         Icon(Icons.calendar_today,
                                             size: 16, color: Color(0xFF7F8C8D)),
                                         SizedBox(width: 6),
-                                        Text(
-                                          'martes, ${defensa.fecha.day} de ${_getMonthName(defensa.fecha.month)} de ${defensa.fecha.year}',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Color(0xFF7F8C8D),
+                                        // CORREGIDO: ahora usa DateFormat para obtener el nombre del día en español
+                                        Expanded(
+                                          child: Text(
+                                            '${DateFormat('EEEE', 'es').format(defensa.fecha)}, ${defensa.fecha.day} de ${_getMonthName(defensa.fecha.month)} de ${defensa.fecha.year}',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xFF7F8C8D),
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -350,24 +382,27 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                           onPressed: () => _navigateToPostulantes(defensa),
                                           tooltip: 'Ver Postulantes',
                                         ),
-                                        IconButton(
-                                          icon: Icon(Icons.check_circle_outline,
-                                              color: Color(0xFF2FC66F)),
-                                          onPressed: () => _completeDefensa(defensa),
-                                          tooltip: 'Completar Defensa',
-                                        ),
-                                        IconButton(
-                                          icon: Icon(Icons.edit_outlined,
-                                              color: Color(0xFF4A90E2)),
-                                          onPressed: () => _navigateToEdit(defensa),
-                                          tooltip: 'Editar',
-                                        ),
-                                        IconButton(
-                                          icon: Icon(Icons.delete_outline,
-                                              color: Color(0xFFE74C3C)),
-                                          onPressed: () => _deleteDefensa(defensa.id ?? 0),
-                                          tooltip: 'Eliminar',
-                                        ),
+                                        if (defensa.estado != 'finalizado')
+                                          IconButton(
+                                            icon: Icon(Icons.check_circle_outline,
+                                                color: Color(0xFF2FC66F)),
+                                            onPressed: () => _completeDefensa(defensa),
+                                            tooltip: 'Completar Defensa',
+                                          ),
+                                        if (defensa.estado != 'finalizado')
+                                          IconButton(
+                                            icon: Icon(Icons.edit_outlined,
+                                                color: Color(0xFF4A90E2)),
+                                            onPressed: () => _navigateToEdit(defensa),
+                                            tooltip: 'Editar',
+                                          ),
+                                        if (defensa.estado != 'finalizado')
+                                          IconButton(
+                                            icon: Icon(Icons.delete_outline,
+                                                color: Color(0xFFE74C3C)),
+                                            onPressed: () => _deleteDefensa(defensa.id ?? 0),
+                                            tooltip: 'Eliminar',
+                                          ),
                                       ],
                                     ),
                                   ],

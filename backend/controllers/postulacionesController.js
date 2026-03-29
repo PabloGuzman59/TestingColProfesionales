@@ -40,9 +40,13 @@ const getPostulacionesByProfesional = (req, res) => {
       d.universidad_nombre,
       d.monto_interno,
       d.documento_academico,
-      d.estado as defensa_estado
+      d.estado as defensa_estado,
+      pg.monto_pagado,
+      pg.comprobante as comprobante_pago,
+      pg.estado as estado_pago
     FROM postulaciones p
     LEFT JOIN defensas d ON p.defensa_id = d.id
+    LEFT JOIN pagos pg ON p.defensa_id = pg.defensa_id AND p.profesional_id = pg.profesional_id
     WHERE p.profesional_id = ?
     ORDER BY p.created_at DESC
   `;
@@ -62,6 +66,12 @@ const getPostulacionesByProfesional = (req, res) => {
       motivo_rechazo: row.motivo_rechazo,
       constanciaAsistencia: row.constancia_asistencia,
       constancia_asistencia: row.constancia_asistencia,
+      montoPago: row.monto_pagado,
+      monto_pago: row.monto_pagado,
+      comprobantePago: row.comprobante_pago,
+      comprobante_pago: row.comprobante_pago,
+      estadoPago: row.estado_pago,
+      estado_pago: row.estado_pago,
       created_at: row.created_at,
       updated_at: row.updated_at,
       defensa: row.defensa_id ? {
@@ -305,6 +315,108 @@ const deletePostulacion = (req, res) => {
   });
 };
 
+// Upload attendance certificate (constancia de asistencia)
+const uploadAttendanceCertificate = (req, res) => {
+  const { id } = req.params;
+  const { constancia_asistencia } = req.body;
+
+  if (!id || !constancia_asistencia) {
+    return res.status(400).json({
+      error: "Postulation ID and constancia_asistencia are required"
+    });
+  }
+
+  const query = "UPDATE postulaciones SET constancia_asistencia = ? WHERE id = ?";
+  db.query(query, [constancia_asistencia, id], (err, result) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Error updating postulation" });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: "Postulation not found" });
+    }
+    res.json({
+      success: true,
+      message: "Attendance certificate uploaded successfully"
+    });
+  });
+};
+
+// Get defense history for a professional (ONLY completed/finalized defenses with payments)
+const getDefensasHistorial = (req, res) => {
+  const { profesionalId } = req.params;
+
+  const query = `
+    SELECT 
+      p.id,
+      p.defensa_id,
+      p.profesional_id,
+      p.estado,
+      p.constancia_asistencia,
+      p.created_at,
+      p.updated_at,
+      d.id as defensa_id,
+      d.estudiante,
+      d.tipo_documento,
+      d.fecha,
+      d.hora,
+      d.lugar,
+      d.universidad,
+      d.universidad_nombre,
+      d.monto_interno,
+      d.documento_academico,
+      d.estado as defensa_estado,
+      pg.monto_pagado,
+      pg.comprobante,
+      pg.estado as estado_pago
+    FROM postulaciones p
+    INNER JOIN defensas d ON p.defensa_id = d.id
+    LEFT JOIN pagos pg ON p.defensa_id = pg.defensa_id AND p.profesional_id = pg.profesional_id
+    WHERE p.profesional_id = ? 
+      AND p.estado IN ('aceptado', 'aceptada')
+      AND LOWER(d.estado) IN ('finalizado', 'finalizada')
+    ORDER BY d.fecha DESC
+  `;
+  
+  db.query(query, [profesionalId], (err, results) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Database error" });
+    }
+
+    // Format historial with all necessary details
+    const historial = results.map(row => ({
+      id: row.id,
+      defensa_id: row.defensa_id,
+      profesional_id: row.profesional_id,
+      estado: row.estado,
+      constancia_asistencia: row.constancia_asistencia,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      estudiante: row.estudiante,
+      tipo_documento: row.tipo_documento,
+      fecha: row.fecha,
+      hora: row.hora,
+      lugar: row.lugar,
+      universidad: row.universidad,
+      universidad_nombre: row.universidad_nombre,
+      monto: parseFloat(row.monto_interno) || 0,
+      monto_interno: parseFloat(row.monto_interno) || 0,
+      documento_academico: row.documento_academico,
+      defensa_estado: row.defensa_estado,
+      monto_pagado: row.monto_pagado ? parseFloat(row.monto_pagado) : null,
+      comprobante: row.comprobante,
+      estado_pago: row.estado_pago,
+      pagado: row.estado_pago === 'pagado' || row.comprobante !== null
+    }));
+
+    res.json({
+      success: true,
+      historial: historial,
+    });
+  });
+};
+
 module.exports = {
   getPostulaciones,
   getPostulacionesByProfesional,
@@ -312,4 +424,6 @@ module.exports = {
   createPostulacion,
   updatePostulacion,
   deletePostulacion,
+  uploadAttendanceCertificate,
+  getDefensasHistorial,
 };

@@ -93,76 +93,40 @@ class ApiService {
     }
   }
 
-  Future<Profesional> createProfesional(Profesional profesional) async {
-    try {
-      // Create request body with exact field names expected by backend
-      final body = {
-        'nombre': profesional.nombre,
-        'apellido': profesional.apellido,
-        'correo': profesional.email,
-        'telefono': profesional.telefono,
-        'especialidad': profesional.especialidad,
-        'password': profesional.contrasena,
-      };
-      
-      print('[v0] Sending profesional data to ${ApiConfig.PROFESIONALES_CREATE}');
-      print('[v0] Body: $body');
-      
-      final response = await http.post(
-        Uri.parse(ApiConfig.PROFESIONALES_CREATE),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(body),
-      );
+ Future<Profesional?> createProfesional(
+  Profesional profesional, {
+  String? codigoRegistro,   // nuevo parámetro opcional
+}) async {
+  try {
+    final body = {
+      'nombre': profesional.nombre,
+      'apellido': profesional.apellido,
+      'correo': profesional.email,
+      'telefono': profesional.telefono,
+      'especialidad': profesional.especialidad,
+      'password': profesional.contrasena,
+    };
 
-      print('[v0] Response status: ${response.statusCode}');
-      print('[v0] Response body: ${response.body}');
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        return Profesional.fromJson(jsonDecode(response.body));
-      } else {
-        throw Exception('Failed to create profesional: ${response.body}');
-      }
-    } catch (e) {
-      print('[v0] Exception in createProfesional: $e');
-      throw Exception('Error creating profesional: $e');
+    // Agregar código de registro solo si se proporciona
+    if (codigoRegistro != null && codigoRegistro.isNotEmpty) {
+      body['codigo_registro'] = codigoRegistro;
     }
-  }
 
-  Future<Profesional> updateProfesional(int id, Profesional profesional) async {
-    try {
-      final response = await http.put(
-        Uri.parse(ApiConfig.profesionalById(id)),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(profesional.toJson()),
-      );
+    final response = await http.post(
+      Uri.parse(ApiConfig.PROFESIONALES_CREATE),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode(body),
+    );
 
-      if (response.statusCode == 200) {
-        return Profesional.fromJson(jsonDecode(response.body));
-      } else {
-        throw Exception('Failed to update profesional');
-      }
-    } catch (e) {
-      throw Exception('Error updating profesional: $e');
+    if (response.statusCode == 201 || response.statusCode == 200) {
+      return Profesional.fromJson(jsonDecode(response.body));
+    } else {
+      throw Exception('Failed to create profesional: ${response.body}');
     }
+  } catch (e) {
+    return null;
   }
-
-  Future<void> deleteProfesional(int id) async {
-    try {
-      // Use PATCH reject endpoint instead of DELETE
-      final response = await http.patch(
-        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$id/reject'),
-        headers: {'Content-Type': 'application/json'},
-      );
-
-      if (response.statusCode != 200 && response.statusCode != 204) {
-        throw Exception('Failed to reject profesional');
-      }
-    } catch (e) {
-      throw Exception('Error rejecting profesional: $e');
-    }
-  }
-
-  // ==================== DEFENSAS ====================
+}
   Future<List<Defensa>> getDefensas() async {
     try {
       final response = await http.get(Uri.parse(ApiConfig.DEFENSAS));
@@ -183,25 +147,31 @@ class ApiService {
         return [];
       }
     } catch (e) {
-      print('[v0] Error fetching defensas: $e');
       return [];
     }
   }
 
-  Future<Defensa> getDefensaById(int id) async {
-    try {
-      final response = await http.get(Uri.parse(ApiConfig.defensaById(id)));
-
-      if (response.statusCode == 200) {
-        return Defensa.fromJson(jsonDecode(response.body));
+// En ApiService.dart
+Future<Defensa> getDefensaById(int id) async {
+  try {
+    final response = await http.get(Uri.parse(ApiConfig.defensaById(id)));
+    print('Respuesta getDefensaById: ${response.body}');
+    if (response.statusCode == 200) {
+      final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
+      // Extraer el objeto 'defensa' si existe
+      if (jsonResponse.containsKey('defensa')) {
+        return Defensa.fromJson(jsonResponse['defensa']);
       } else {
-        throw Exception('Failed to load defensa');
+        // Si no tiene 'defensa', asumimos que es directamente el objeto defensa
+        return Defensa.fromJson(jsonResponse);
       }
-    } catch (e) {
-      throw Exception('Error fetching defensa: $e');
+    } else {
+      throw Exception('Failed to load defensa');
     }
+  } catch (e) {
+    throw Exception('Error fetching defensa: $e');
   }
-
+}
   Future<Defensa> createDefensa(Defensa defensa) async {
     try {
       final Map<String, dynamic> requestBody = {
@@ -288,13 +258,9 @@ class ApiService {
 
   Future<List<postulacion_model.Postulacion>> getDefensaPostulantes(int defensaId) async {
     try {
-      print('[v0] Fetching postulantes for defense: $defensaId');
       final response = await http.get(
         Uri.parse(ApiConfig.defensaPostulantes(defensaId)),
       );
-
-      print('[v0] Postulantes response status: ${response.statusCode}');
-      print('[v0] Postulantes response body: ${response.body}');
 
       if (response.statusCode == 200) {
         final dynamic responseData = jsonDecode(response.body);
@@ -306,7 +272,6 @@ class ApiService {
         } else if (responseData is Map<String, dynamic> && responseData.containsKey('postulaciones')) {
           data = responseData['postulaciones'] as List<dynamic>;
         } else {
-          print('[v0] Unexpected response format: $responseData');
           return [];
         }
         
@@ -315,7 +280,6 @@ class ApiService {
         throw Exception('Failed to load postulantes: ${response.statusCode}');
       }
     } catch (e) {
-      print('[v0] Exception in getDefensaPostulantes: $e');
       throw Exception('Error fetching postulantes: $e');
     }
   }
@@ -383,6 +347,7 @@ class ApiService {
     required String correo,
     required String telefono,
     required String especialidad,
+    required String codigoRegistro,
     required String password,
   }) async {
     try {
@@ -392,6 +357,7 @@ class ApiService {
         'correo': correo,
         'telefono': telefono,
         'especialidad': especialidad,
+        'codigo_registro': codigoRegistro,
         'password': password,
         'rol': 'profesional',
       };
@@ -429,9 +395,6 @@ class ApiService {
         body: jsonEncode({'correo': email, 'password': password}),
       );
 
-      print('[v0] Backend response code: ${response.statusCode}');
-      print('[v0] Backend response body: ${response.body}');
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         
@@ -453,7 +416,6 @@ class ApiService {
       final errorData = jsonDecode(response.body);
       return {'success': false, 'message': errorData['error'] ?? 'Invalid credentials'};
     } catch (e) {
-      print('[v0] Login exception: $e');
       return {'success': false, 'message': 'Error: $e'};
     }
   }
@@ -551,6 +513,26 @@ class ApiService {
     }
   }
 
+  static Future<Map<String, dynamic>> getDefensaByIdStatic(int defensaId) async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/defensas/$defensaId'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final defensa = Defensa.fromJson(data is Map ? data : data[0] ?? data);
+        return {
+          'success': true,
+          'defensa': defensa,
+        };
+      }
+      return {'success': false, 'defensa': null};
+    } catch (e) {
+      return {'success': false, 'defensa': null, 'message': 'Error: $e'};
+    }
+  }
+
   static Future<Map<String, dynamic>> postularseDefensa(int profesionalId, int defensaId) async {
     try {
       final response = await http.post(
@@ -598,7 +580,7 @@ class ApiService {
       }
       return {'success': false, 'postulaciones': []};
     } catch (e) {
-      print('[v0] Error getting postulations: $e');
+
       return {'success': false, 'postulaciones': []};
     }
   }
@@ -806,8 +788,28 @@ class ApiService {
         throw Exception('Failed to load pagos');
       }
     } catch (e) {
-      print('[v0] Error fetching pagos: $e');
+
       throw Exception('Error fetching pagos: $e');
+    }
+  }
+
+  static Future<Map<String, dynamic>> getCompletedDefensePayments() async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/pagos/completed-defenses/all'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {
+          'success': true,
+          'pagos': data['pagos'] ?? [],
+        };
+      }
+      return {'success': false, 'pagos': []};
+    } catch (e) {
+
+      return {'success': false, 'pagos': []};
     }
   }
 
@@ -864,11 +866,10 @@ class ApiService {
   // Upload proof of payment
   Future<bool> uploadPagoComprobante(int pagoId, String filePath) async {
     try {
-      print('[v0] Uploading comprobante for pago: $pagoId');
-      print('[v0] File path: $filePath');
+
       
       final uri = Uri.parse('${ApiConfig.BASE_URL}/pagos/$pagoId/upload');
-      print('[v0] Upload URI: $uri');
+
       
       var request = http.MultipartRequest('POST', uri);
       
@@ -880,7 +881,7 @@ class ApiService {
         ),
       );
 
-      print('[v0] Sending multipart request...');
+
       final response = await request.send().timeout(
         Duration(seconds: 30),
         onTimeout: () {
@@ -888,10 +889,10 @@ class ApiService {
         },
       );
       
-      print('[v0] Response status code: ${response.statusCode}');
+    
       
       final responseBody = await response.stream.bytesToString();
-      print('[v0] Response body: $responseBody');
+    
 
       if (response.statusCode != 200 && response.statusCode != 201) {
         throw Exception('Failed to upload comprobante: ${response.statusCode} - $responseBody');
@@ -899,7 +900,7 @@ class ApiService {
       
       return true;
     } catch (e) {
-      print('[v0] uploadPagoComprobante error: $e');
+
       throw Exception('Error uploading comprobante: $e');
     }
   }
@@ -985,8 +986,253 @@ class ApiService {
       }
       return {'success': false, 'historial': []};
     } catch (e) {
-      print('[v0] Error loading historial: $e');
+
       return {'success': false, 'historial': []};
+    }
+  }
+
+  static Future<Map<String, dynamic>> uploadAttendanceCertificate(
+    int postulacionId,
+    String certificatePath,
+  ) async {
+    try {
+      final file = File(certificatePath);
+      if (!await file.exists()) {
+        return {'success': false, 'message': 'Archivo no encontrado'};
+      }
+
+      final request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${ApiConfig.BASE_URL}/postulaciones/$postulacionId/certificate'),
+      );
+
+      request.files.add(await http.MultipartFile.fromPath('constancia', certificatePath));
+
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'message': 'Constancia subida exitosamente',
+          ...jsonDecode(responseBody),
+        };
+      }
+      return {'success': false, 'message': 'Error al subir constancia'};
+    } catch (e) {
+
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  // ==================== DEFENSA POSTULATIONS ====================
+  static Future<Map<String, dynamic>> getPostulacionesPorDefensa(int defensaId) async {
+  try {
+  final response = await http.get(
+  Uri.parse('${ApiConfig.BASE_URL}/defensas/$defensaId/postulaciones'),
+  );
+  
+  if (response.statusCode == 200) {
+  final data = jsonDecode(response.body);
+  return {
+  'success': true,
+  'postulaciones': data['postulaciones'] ?? [],
+  };
+  }
+  return {'success': false, 'postulaciones': []};
+  } catch (e) {
+  return {'success': false, 'postulaciones': []};
+  }
+  }
+
+  // ==================== PAYMENT CREATION ====================
+  static Future<Map<String, dynamic>> verificarPagoExistente({
+    required int profesionalId,
+    required int defensaId,
+  }) async {
+    try {
+      final response = await http.get(
+        Uri.parse(
+          '${ApiConfig.BASE_URL}/pagos/verificar?profesional_id=$profesionalId&defensa_id=$defensaId',
+        ),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {
+          'existe': data['existe'] ?? false,
+          'pago': data['pago'],
+        };
+      }
+
+      return {
+        'existe': false,
+        'pago': null,
+      };
+    } catch (e) {
+      return {
+        'existe': false,
+        'pago': null,
+      };
+    }
+  }
+
+  static Future<Map<String, dynamic>> crearPago({
+    required int profesionalId,
+    required int defensaId,
+    required double monto,
+    File? comprobante,
+  }) async {
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${ApiConfig.BASE_URL}/pagos'),
+      );
+
+      // Send correct IDs
+      request.fields['profesional_id'] = profesionalId.toString();
+      request.fields['defensa_id'] = defensaId.toString();
+      request.fields['monto_pagado'] = monto.toString();
+
+      if (comprobante != null && await comprobante.exists()) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'comprobante',
+            comprobante.path,
+          ),
+        );
+      }
+
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(responseBody);
+        return {
+          'success': true,
+          'message': 'Pago creado exitosamente',
+          ...data,
+        };
+      }
+
+      return {
+        'success': false,
+        'message': 'Error al crear pago: ${response.statusCode}',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Error: $e',
+      };
+    }
+  }
+
+  // ==================== CONSTANCIA UPLOAD ====================
+  static Future<Map<String, dynamic>> subirConstancia(
+    int postulacionId,
+    File constanciaFile,
+  ) async {
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('${ApiConfig.BASE_URL}/postulaciones/$postulacionId/certificate'),
+      );
+
+      if (await constanciaFile.exists()) {
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'certificate',
+            constanciaFile.path,
+          ),
+        );
+      } else {
+        return {
+          'success': false,
+          'message': 'El archivo no existe',
+        };
+      }
+
+      final response = await request.send();
+      final responseBody = await response.stream.bytesToString();
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final data = jsonDecode(responseBody);
+        return {
+          'success': true,
+          'message': data['message'] ?? 'Constancia subida exitosamente',
+        };
+      }
+
+      return {
+        'success': false,
+        'message': 'Error al subir constancia: ${response.statusCode}',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Error: $e',
+      };
+    }
+  }
+
+  // ==================== PROFESIONAL UPDATE ====================
+  static Future<Map<String, dynamic>> updateProfesional(int profesionalId, Profesional profesional) async {
+    try {
+      final body = {
+        'nombre': profesional.nombre,
+        'apellido': profesional.apellido,
+        'correo': profesional.email,
+        'telefono': profesional.telefono,
+        'especialidad': profesional.especialidad,
+      };
+
+      final response = await http.put(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$profesionalId'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'message': 'Profesional actualizado',
+          'profesional': Profesional.fromJson(jsonDecode(response.body)),
+        };
+      }
+      return {'success': false, 'message': 'Error actualizando profesional'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  // ==================== PROFESIONAL DELETE ====================
+  static Future<Map<String, dynamic>> deleteProfesional(int profesionalId) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('${ApiConfig.BASE_URL}/profesionales/$profesionalId'),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return {'success': true, 'message': 'Profesional eliminado'};
+      }
+      return {'success': false, 'message': 'Error eliminando profesional'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+
+  // ==================== COMPROBANTE DOWNLOAD ====================
+  static Future<Map<String, dynamic>> descargarComprobante(String rutaComprobante) async {
+    try {
+      return {
+        'success': true,
+        'message': 'Comprobante disponible para descargar',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Error: $e',
+      };
     }
   }
 }

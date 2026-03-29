@@ -15,6 +15,7 @@ class _AdminCrearProfesionalScreenState
   final TextEditingController emailController = TextEditingController();
   final TextEditingController telefonoController = TextEditingController();
   final TextEditingController especialidadController = TextEditingController();
+  final TextEditingController codigoRegistroController = TextEditingController(); // NUEVO
   final TextEditingController contrasenaController = TextEditingController();
 
   bool isLoading = false;
@@ -27,16 +28,19 @@ class _AdminCrearProfesionalScreenState
     emailController.dispose();
     telefonoController.dispose();
     especialidadController.dispose();
+    codigoRegistroController.dispose(); // NUEVO
     contrasenaController.dispose();
     super.dispose();
   }
 
   Future<void> _createProfesional() async {
+    // Validar todos los campos (incluyendo código de registro)
     if (nombreController.text.isEmpty ||
         apellidoController.text.isEmpty ||
         emailController.text.isEmpty ||
         telefonoController.text.isEmpty ||
         especialidadController.text.isEmpty ||
+        codigoRegistroController.text.isEmpty ||   // NUEVO
         contrasenaController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Por favor completa todos los campos')),
@@ -56,10 +60,15 @@ class _AdminCrearProfesionalScreenState
         telefono: telefonoController.text,
         especialidad: especialidadController.text,
         contrasena: contrasenaController.text,
-        estado: 'aprobado', // When admin creates, mark as approved immediately
+        estado: 'aprobado', // Cuando el admin crea, se marca como aprobado inmediatamente
       );
 
-      await apiService.createProfesional(profesional);
+      // Pasamos el código de registro al método createProfesional
+      await apiService.createProfesional(
+        profesional,
+        codigoRegistro: codigoRegistroController.text, // NUEVO
+      );
+
       Navigator.pop(context, true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Profesional creado exitosamente')),
@@ -293,6 +302,45 @@ class _AdminCrearProfesionalScreenState
             ),
             SizedBox(height: 12),
 
+            // Código de Registro (NUEVO CAMPO)
+            Card(
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Código de Registro*',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF2C3E50),
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    TextField(
+                      controller: codigoRegistroController,
+                      decoration: InputDecoration(
+                        hintText: 'Ej. REG-2025-001',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 12),
+
             // Contraseña
             Card(
               elevation: 0,
@@ -333,7 +381,7 @@ class _AdminCrearProfesionalScreenState
             ),
             SizedBox(height: 24),
 
-            // Action Buttons
+            // Botones de acción
             Row(
               children: [
                 Expanded(

@@ -67,6 +67,18 @@ class _HorariosTabState extends State<HorariosTab> {
       return;
     }
 
+    // Check for duplicate schedules
+    final duplicate = _horarios.any((h) => h.dia == _selectedDia && h.horaInicio == (_selectedTurno == 'manana' ? '08:00' : '14:00'));
+    if (duplicate) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Ya tienes configurado un horario para ${_selectedDia} en este turno'),
+          backgroundColor: Color(0xFFFF6B6B),
+        ),
+      );
+      return;
+    }
+
     // Set fixed times based on turno
     late String horaInicio;
     late String horaFin;
@@ -138,8 +150,6 @@ class _HorariosTabState extends State<HorariosTab> {
     }
 
     return ListView(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
       padding: EdgeInsets.all(16),
       children: [
         // Configuration Card

@@ -15,6 +15,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
   final _correoController = TextEditingController();
   final _telefonoController = TextEditingController();
   final _especialidadController = TextEditingController();
+  final _codigoRegistroController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -29,6 +30,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
     _correoController.dispose();
     _telefonoController.dispose();
     _especialidadController.dispose();
+    _codigoRegistroController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -53,6 +55,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
         correo: _correoController.text,
         telefono: _telefonoController.text,
         especialidad: _especialidadController.text,
+        codigoRegistro: _codigoRegistroController.text,
         password: _passwordController.text,
       );
 
@@ -283,6 +286,35 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                         ),
                         validator: (value) {
                           if (value?.isEmpty ?? true) return 'Campo requerido';
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _codigoRegistroController,
+                        decoration: InputDecoration(
+                          hintText: 'Código de Registro Alfanumérico',
+                          hintStyle: const TextStyle(
+                            color: Color(0xFFAEAEAE),
+                            fontSize: 14,
+                          ),
+                          prefixIcon: const Icon(Icons.card_membership, color: Color(0xFF4A90E2)),
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 14,
+                            horizontal: 16,
+                          ),
+                          helperText: 'Código recibido en la inscripción presencial',
+                          helperStyle: const TextStyle(fontSize: 12),
+                        ),
+                        validator: (value) {
+                          if (value?.isEmpty ?? true) return 'Campo requerido';
+                          if (value!.length < 4) return 'Código debe tener al menos 4 caracteres';
                           return null;
                         },
                       ),

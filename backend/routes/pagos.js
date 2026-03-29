@@ -9,7 +9,9 @@ const {
   createPago,
   updatePagoStatus,
   deletePago,
-  uploadComprobante
+  uploadComprobante,
+  getCompletedDefensePayments,
+  verificarPago
 } = require("../controllers/pagosController");
 
 // Configure multer for file uploads
@@ -54,6 +56,12 @@ const upload = multer({
 // Get all pagos
 router.get("/", getPagos);
 
+// Verify pago exists
+router.get("/verificar", verificarPago);
+
+// Get completed defense payments (pending payment processing)
+router.get("/completed-defenses/all", getCompletedDefensePayments);
+
 // Get pagos by estado
 router.get("/estado/:estado", getPagosByEstado);
 
@@ -82,8 +90,29 @@ router.post("/:id/upload", (req, res, next) => {
   });
 }, uploadComprobante);
 
-// Create pago
-router.post("/", createPago);
+// Create pago with optional comprobante file
+router.post("/", (req, res, next) => {
+  upload.single('comprobante')(req, res, (err) => {
+    if (err instanceof multer.MulterError) {
+      console.error('[v0] Multer error in POST /:', err.code);
+      return res.status(400).json({ 
+        success: false,
+        error: `Upload error: ${err.message}`,
+      });
+    } else if (err) {
+      console.error('[v0] Upload error in POST /:', err.message);
+      return res.status(400).json({ 
+        success: false,
+        error: err.message,
+      });
+    }
+    // Add filename to body if file was uploaded
+    if (req.file) {
+      req.body.comprobante = req.file.filename;
+    }
+    next();
+  });
+}, createPago);
 
 // Update pago status
 router.put("/:id", updatePagoStatus);
