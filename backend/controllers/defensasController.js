@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { notifyProfessionalsNewDefense } = require("../services/notificationService");
 
 // Get all defensas (available defenses)
 const getDefensas = (req, res) => {
@@ -155,9 +156,14 @@ const createDefensa = (req, res) => {
         });
       }
 
+      const defensaId = result.insertId;
+
+      // Notify all professionals about new defense
+      notifyProfessionalsNewDefense(defensaId, tipo_documento, estudiante, fecha);
+
       res.status(201).json({
         success: true,
-        id: result.insertId,
+        id: defensaId,
         message: "Defensa creada exitosamente"
       });
     }

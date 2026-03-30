@@ -4,6 +4,7 @@ const multer = require("multer");
 const path = require("path");
 const {
   getPagos,
+  getPagoById,
   getPagosByProfesional,
   getPagosByEstado,
   createPago,
@@ -34,27 +35,26 @@ const upload = multer({
     console.log('[v0] - Extension:', path.extname(file.originalname).toLowerCase());
     
     const allowedExtensions = ['.pdf', '.jpg', '.jpeg', '.png'];
-    const allowedMimeTypes = ['application/pdf', 'image/jpeg', 'image/png'];
-    
     const extname = path.extname(file.originalname).toLowerCase();
-    const hasValidExt = allowedExtensions.includes(extname);
-    const hasValidMime = allowedMimeTypes.includes(file.mimetype);
     
-    // Accept if extension is valid OR mimetype is valid (more lenient)
-    if (hasValidExt || hasValidMime) {
-      console.log('[v0] File accepted - extension valid:', hasValidExt, 'mime valid:', hasValidMime);
+    // Only check extension - MIME type is unreliable on Android
+    if (allowedExtensions.includes(extname)) {
+      console.log('[v0] File accepted - extension:', extname);
       return cb(null, true);
     } else {
-      const errorMsg = `Solo se permiten archivos: PDF, JPG, PNG. Recibido: ${file.mimetype} (${extname})`;
+      const errorMsg = `Solo se permiten archivos: PDF, JPG, PNG. Recibido: ${extname}`;
       console.error('[v0] File rejected:', errorMsg);
       cb(new Error(errorMsg));
     }
   },
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB
+  limits: { fileSize: 20 * 1024 * 1024 } // 20MB para PDFs
 });
 
 // Get all pagos
 router.get("/", getPagos);
+
+// Get pago by ID (must come before /verificar for proper routing)
+router.get("/:id", getPagoById);
 
 // Verify pago exists
 router.get("/verificar", verificarPago);

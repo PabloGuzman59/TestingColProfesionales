@@ -1,27 +1,19 @@
 const fs = require('fs');
 const path = require('path');
 
-// Create uploads directories if they don't exist
-const uploadsDir = path.join(__dirname, 'uploads');
-const constanciasDir = path.join(uploadsDir, 'constancias');
-const comprobantesDir = path.join(uploadsDir, 'comprobantes');
+// Create upload directories if they don't exist
+const uploadDirs = [
+  path.join(__dirname, 'uploads'),
+  path.join(__dirname, 'uploads/comprobantes'),
+  path.join(__dirname, 'uploads/constancias'),
+  path.join(__dirname, 'uploads/documentos')
+];
 
-try {
-  if (!fs.existsSync(uploadsDir)) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
-    console.log('[v0] Created uploads directory');
+uploadDirs.forEach(dir => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+    console.log(`[INFO] Created directory: ${dir}`);
   }
+});
 
-  if (!fs.existsSync(constanciasDir)) {
-    fs.mkdirSync(constanciasDir, { recursive: true });
-    console.log('[v0] Created uploads/constancias directory');
-  }
-
-  if (!fs.existsSync(comprobantesDir)) {
-    fs.mkdirSync(comprobantesDir, { recursive: true });
-    console.log('[v0] Created uploads/comprobantes directory');
-  }
-} catch (err) {
-  console.error('[ERROR] Failed to create upload directories:', err);
-  process.exit(1);
-}
+module.exports = uploadDirs;

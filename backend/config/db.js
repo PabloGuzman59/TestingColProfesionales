@@ -8,10 +8,11 @@ try {
 }
 
 const db = mysql.createConnection({
-  host: process.env.DB_HOST || "localhost",
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "1532",
-  database: process.env.DB_NAME || "colegio_profesionales",
+  host: process.env.DB_HOST || "db45801.public.databaseasp.net",
+  user: process.env.DB_USER || "db45801",
+  password: process.env.DB_PASSWORD || "c%5N+7KhMx2#",
+  database: process.env.DB_NAME || "db45801",
+  port: process.env.DB_PORT || 3306,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../services/api_service.dart';
 import '../../../models/profesional_model.dart';
+import '../../../config/api_config.dart';
+import 'dart:io';
+import 'package:url_launcher/url_launcher.dart';
 
 class PerfilProfesional extends StatefulWidget {
   final int profesionalId;
@@ -603,59 +606,241 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
   void _showDocumentModal(
     BuildContext context,
     String title,
-    String content,
+    String filePath,
     bool isConstancia,
   ) {
+    // Extract base URL and construct full file URL
+    final baseUrl = ApiConfig.API_BASE_URL.replaceAll('/api', '');
+    final fileUrl = filePath.startsWith('http')
+        ? filePath
+        : (filePath.startsWith('/uploads/')
+            ? '$baseUrl$filePath'
+            : '$baseUrl/uploads/$filePath');
+
+    print('[v0] Opening file: $fileUrl');
+
+    // Determine if file is image or PDF
+    final isImage = filePath.toLowerCase().endsWith('.png') ||
+        filePath.toLowerCase().endsWith('.jpg') ||
+        filePath.toLowerCase().endsWith('.jpeg');
+    final isPdf = filePath.toLowerCase().endsWith('.pdf');
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: SingleChildScrollView(
+      barrierDismissible: true,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          width: double.maxFinite,
+          height: 500,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Header
               Container(
-                padding: EdgeInsets.all(12),
+                padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: isConstancia
                       ? Color(0xFF2FC66F).withOpacity(0.1)
                       : Color(0xFF4A90E2).withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          isConstancia ? Icons.check_circle : Icons.receipt,
-                          color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
-                          size: 20,
-                        ),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Nombre del archivo:',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
-                            ),
-                          ),
-                        ),
-                      ],
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12),
+                  ),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                      width: 2,
                     ),
-                    SizedBox(height: 8),
-                    Text(
-                      content,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF2C3E50),
-                        fontFamily: 'monospace',
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      isConstancia ? Icons.check_circle : Icons.receipt,
+                      color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                      size: 24,
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                        ),
                       ),
-                      overflow: TextOverflow.ellipsis,
-                      maxLines: 3,
+                    ),
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Icon(Icons.close, color: Colors.grey[600]),
+                    ),
+                  ],
+                ),
+              ),
+              // Content
+              Expanded(
+                child: Container(
+                  color: Colors.grey[50],
+                  child: isImage
+                      ? Image.network(
+                          fileUrl,
+                          fit: BoxFit.contain,
+                          loadingBuilder: (context, child, loadingProgress) {
+                            if (loadingProgress == null) return child;
+                            return Center(
+                              child: CircularProgressIndicator(
+                                value: loadingProgress.expectedTotalBytes != null
+                                    ? loadingProgress.cumulativeBytesLoaded /
+                                        loadingProgress.expectedTotalBytes!
+                                    : null,
+                              ),
+                            );
+                          },
+                          errorBuilder: (context, error, stackTrace) {
+                            print('[v0] Image load error: $error');
+                            return Container(
+                              color: Colors.grey[100],
+                              child: Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.error_outline,
+                                        size: 48, color: Colors.red),
+                                    SizedBox(height: 12),
+                                    Text(
+                                      'No se pudo cargar la imagen',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                    SizedBox(height: 8),
+                                    Text(
+                                      'URL: $fileUrl',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.grey,
+                                        fontFamily: 'monospace',
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : isPdf
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.picture_as_pdf,
+                                    size: 64,
+                                    color: Colors.red[400],
+                                  ),
+                                  SizedBox(height: 16),
+                                  Text(
+                                    'Archivo PDF',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    filePath.split('/').last,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                  SizedBox(height: 16),
+                                  ElevatedButton.icon(
+                                    onPressed: () async {
+                                      try {
+                                        print('[v0] Opening PDF: $fileUrl');
+                                        final Uri uri = Uri.parse(fileUrl);
+                                        if (await canLaunchUrl(uri)) {
+                                          await launchUrl(uri, mode: LaunchMode.externalApplication);
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(content: Text('No se pudo abrir el PDF')),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        print('[v0] Error opening PDF: $e');
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Error: $e')),
+                                        );
+                                      }
+                                    },
+                                    icon: Icon(Icons.open_in_new),
+                                    label: Text('Abrir PDF'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor:
+                                          Color(0xFF4A90E2),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.insert_drive_file,
+                                    size: 64,
+                                    color: Colors.blue[400],
+                                  ),
+                                  SizedBox(height: 16),
+                                  Text(
+                                    'Archivo',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    filePath.split('/').last,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                ),
+              ),
+              // Footer
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: Colors.grey[300]!),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        filePath.split('/').last,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: Colors.grey[600],
+                          fontFamily: 'monospace',
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -663,12 +848,6 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cerrar'),
-          ),
-        ],
       ),
     );
   }

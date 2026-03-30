@@ -13,6 +13,11 @@ try {
   console.log("[WARNING] dotenv not loaded - using system environment variables");
 }
 
+// Initialize database tables
+const db = require("./config/db");
+const initializeTables = require("./init_tables.js");
+initializeTables(db);
+
 const app = express();
 
 // Middleware
@@ -30,6 +35,8 @@ app.use("/api/profesionales", require("./routes/profesionales"));
 app.use("/api/pagos", require("./routes/pagos"));
 app.use("/api/horarios", require("./routes/horarios"));
 app.use("/api/postulaciones", require("./routes/postulacionesRoutes"));
+app.use("/api/notificaciones", require("./routes/notificaciones"));
+app.use("/api/whatsapp", require("./routes/whatsapp"));
 
 // Historial route for defense history
 const { getDefensasHistorial } = require("./controllers/postulacionesController");

@@ -1,5 +1,6 @@
 const db = require("../config/db");
 const emailService = require("../services/emailService");
+const { notifyAdminNewPostulation } = require("../services/notificationService");
 
 // Get all postulaciones
 const getPostulaciones = (req, res) => {
@@ -12,6 +13,64 @@ const getPostulaciones = (req, res) => {
     res.json({
       success: true,
       postulaciones: result,
+    });
+  });
+};
+
+// Get single postulacion by ID
+const getPostulacionById = (req, res) => {
+  const { id } = req.params;
+  
+  const query = `
+    SELECT 
+      p.*,
+      d.estudiante,
+      d.tipo_documento,
+      d.fecha,
+      d.hora,
+      d.lugar,
+      d.universidad_nombre,
+      u.nombre,
+      u.apellido,
+      u.especialidad
+    FROM postulaciones p
+    LEFT JOIN defensas d ON p.defensa_id = d.id
+    LEFT JOIN usuarios u ON p.profesional_id = u.id
+    WHERE p.id = ?
+  `;
+  
+  db.query(query, [id], (err, results) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Database error" });
+    }
+    
+    if (results.length === 0) {
+      return res.status(404).json({ error: "Postulacion not found" });
+    }
+    
+    const row = results[0];
+    res.json({
+      success: true,
+      postulacion: {
+        id: row.id,
+        defensa_id: row.defensa_id,
+        profesional_id: row.profesional_id,
+        estado: row.estado,
+        motivo_rechazo: row.motivo_rechazo,
+        constancia_asistencia: row.constancia_asistencia,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+        estudiante: row.estudiante,
+        tipo_documento: row.tipo_documento,
+        fecha: row.fecha,
+        hora: row.hora,
+        lugar: row.lugar,
+        universidad_nombre: row.universidad_nombre,
+        nombre_profesional: row.nombre,
+        apellido_profesional: row.apellido,
+        especialidad: row.especialidad
+      }
     });
   });
 };
@@ -196,6 +255,22 @@ const createPostulacion = (req, res) => {
             console.error(err);
             return res.status(500).json({ error: "Database error" });
           }
+
+          // Get defensa info and notify admin
+          const defensaQuery = "SELECT estudiante, tipo_documento, fecha FROM defensas WHERE id = ?";
+          db.query(defensaQuery, [defensa_id], (err, defensas) => {
+            if (!err && defensas.length > 0) {
+              const defensa = defensas[0];
+              notifyAdminNewPostulation(
+                defensa_id,
+                profesional_id,
+                defensa.estudiante,
+                defensa.tipo_documento,
+                defensa.fecha
+              );
+            }
+          });
+
           res.status(201).json({
             success: true,
             id: result.insertId,
@@ -326,20 +401,65 @@ const uploadAttendanceCertificate = (req, res) => {
     });
   }
 
+  // Store full path for file access
+  const constanciaRuta = `/uploads/constancias/${constancia_asistencia}`;
+  console.log("[v0] Storing constancia path:", constanciaRuta);
+
   const query = "UPDATE postulaciones SET constancia_asistencia = ? WHERE id = ?";
-  db.query(query, [constancia_asistencia, id], (err, result) => {
+  db.query(query, [constanciaRuta, id], (err, result) => {
     if (err) {
       console.error("[ERROR] Database error:", err);
-      return res.status(500).json({ error: "Error updating postulation" });
+      return res.status(500).json({ 
+        success: false,
+        error: "Error updating postulation",
+        details: err.message 
+      });
     }
     if (result.affectedRows === 0) {
-      return res.status(404).json({ error: "Postulation not found" });
+      return res.status(404).json({ 
+        success: false,
+        error: "Postulation not found" 
+      });
     }
-    res.json({
+    res.status(200).json({
       success: true,
-      message: "Attendance certificate uploaded successfully"
+      message: "Attendance certificate uploaded successfully",
+      constancia_path: constanciaRuta,
+      constancia_asistencia: constanciaRuta,
+      postulacion_id: id
     });
   });
+};
+
+// Helper function to fix broken/fragmented file paths
+const fixFilePathInPost = (filePath) => {
+  if (!filePath) return null;
+  
+  const pathStr = filePath.toString().trim();
+  
+  // Already correct format
+  if (pathStr.startsWith('/uploads/')) {
+    return pathStr;
+  }
+  
+  // Extract filename from corrupted path
+  const parts = pathStr.split('/').filter(p => p);
+  const filename = parts[parts.length - 1];
+  
+  if (!filename || filename.length < 5) {
+    return null;
+  }
+  
+  // Determine folder
+  const ext = filename.split('.').pop().toLowerCase();
+  
+  if (ext === 'pdf' || ext === 'doc' || ext === 'docx') {
+    return `/uploads/comprobantes/${filename}`;
+  } else if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') {
+    return `/uploads/comprobantes/${filename}`;
+  }
+  
+  return `/uploads/${filename}`;
 };
 
 // Get defense history for a professional (ONLY completed/finalized defenses with payments)
@@ -384,13 +504,13 @@ const getDefensasHistorial = (req, res) => {
       return res.status(500).json({ error: "Database error" });
     }
 
-    // Format historial with all necessary details
+    // Format historial with all necessary details and fix file paths
     const historial = results.map(row => ({
       id: row.id,
       defensa_id: row.defensa_id,
       profesional_id: row.profesional_id,
       estado: row.estado,
-      constancia_asistencia: row.constancia_asistencia,
+      constancia_asistencia: fixFilePathInPost(row.constancia_asistencia),
       created_at: row.created_at,
       updated_at: row.updated_at,
       estudiante: row.estudiante,
@@ -405,7 +525,7 @@ const getDefensasHistorial = (req, res) => {
       documento_academico: row.documento_academico,
       defensa_estado: row.defensa_estado,
       monto_pagado: row.monto_pagado ? parseFloat(row.monto_pagado) : null,
-      comprobante: row.comprobante,
+      comprobante: fixFilePathInPost(row.comprobante),
       estado_pago: row.estado_pago,
       pagado: row.estado_pago === 'pagado' || row.comprobante !== null
     }));
@@ -419,6 +539,7 @@ const getDefensasHistorial = (req, res) => {
 
 module.exports = {
   getPostulaciones,
+  getPostulacionById,
   getPostulacionesByProfesional,
   getPostulacionesByDefensa,
   createPostulacion,

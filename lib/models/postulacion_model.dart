@@ -2,7 +2,7 @@
 import 'defensa_model.dart';
 
 class Postulacion {
-  final int? id;
+  final int id;
   final int defensaId;
   final int profesionalId;
   final String nombreProfesional;
@@ -17,7 +17,7 @@ class Postulacion {
   final String? estadoPago;
 
   Postulacion({
-    this.id,
+    required this.id,
     required this.defensaId,
     required this.profesionalId,
     required this.nombreProfesional,
@@ -67,7 +67,7 @@ class Postulacion {
       }
 
       return Postulacion(
-        id: json['id'] as int?,
+        id: json['id'] as int,
         defensaId: json['defensaId'] as int? ?? json['defensa_id'] as int? ?? 0,
         profesionalId: json['profesionalId'] as int? ?? json['profesional_id'] as int? ?? 0,
         nombreProfesional: nombreFinal,
@@ -86,16 +86,18 @@ class Postulacion {
         defensa: defensaParsed,
         motivoRechazo: json['motivoRechazo'] as String? ?? json['motivo_rechazo'] as String?,
         constanciaAsistencia: json['constanciaAsistencia'] as String? ?? json['constancia_asistencia'] as String?,
-        comprobantePago: json['comprobantePago'] as String? ?? json['comprobante_pago'] as String?,
-        montoPago: _parseDouble(json['montoPago']) ?? _parseDouble(json['monto_pago']),
-        estadoPago: json['estadoPago'] as String? ?? json['estado_pago'] as String?,
+        comprobantePago: json['comprobantePago'] as String? ?? 
+                        json['comprobante_pago'] as String? ?? 
+                        json['comprobante'] as String?,  // Also check for 'comprobante' field
+        montoPago: _parseDouble(json['montoPago']) ?? _parseDouble(json['monto_pago']) ?? _parseDouble(json['monto_pagado']),
+        estadoPago: json['estadoPago'] as String? ?? json['estado_pago'] as String? ?? json['pago_estado'] as String?,
       );
     } catch (e) {
       print('[v0] Critical error parsing postulacion: $e');
       print('[v0] Problematic json: $json');
       // Retornar postulación mínima válida
       return Postulacion(
-        id: json['id'] as int?,
+        id: json['id'] as int,
         defensaId: json['defensaId'] as int? ?? json['defensa_id'] as int? ?? 0,
         profesionalId: json['profesionalId'] as int? ?? json['profesional_id'] as int? ?? 0,
         nombreProfesional: 'Error Parsing',

@@ -8,6 +8,7 @@ import 'disponibles_tab.dart';
 import 'mis_defensas_tab.dart';
 import 'historial_tab.dart';
 import 'horarios_tab.dart';
+import '../notifications/notificaciones_screen.dart';
 
 class PanelProfesional extends StatefulWidget {
   final int profesionalId;
@@ -28,12 +29,14 @@ class _PanelProfesionalState extends State<PanelProfesional> {
   int _defensasDisponibles = 0;
   int _misDefensas = 0;
   int _defensasCompletadas = 0;
+  int _notificacionesPendientes = 0;
 
   @override
   void initState() {
     super.initState();
     _loadProfesionalData();
     _loadStats();
+    _loadNotificacionesPendientes();
   }
 
   Future<void> _loadProfesionalData() async {
@@ -80,6 +83,19 @@ class _PanelProfesionalState extends State<PanelProfesional> {
     }
   }
 
+  Future<void> _loadNotificacionesPendientes() async {
+    try {
+      final response = await ApiService.getNotificacionesNoLeidas(widget.profesionalId);
+      if (response['success'] == true) {
+        setState(() {
+          _notificacionesPendientes = response['count'] ?? 0;
+        });
+      }
+    } catch (e) {
+      print('[v0] Error loading notifications count: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -90,6 +106,53 @@ class _PanelProfesionalState extends State<PanelProfesional> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: Stack(
+            children: [
+              const Icon(Icons.notifications_outlined, color: Color(0xFF4A90E2)),
+              if (_notificacionesPendientes > 0)
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      _notificacionesPendientes > 9 ? '9+' : '$_notificacionesPendientes',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          tooltip: 'Notificaciones',
+          onPressed: () async {
+            final result = await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => NotificacionesScreen(
+                  profesionalId: widget.profesionalId,
+                ),
+              ),
+            );
+            
+            // Recargar contador al volver de notificaciones
+            if (result == true) {
+              _loadNotificacionesPendientes();
+            }
+          },
+        ),
         title: const Text('Panel Profesional'),
         centerTitle: true,
         elevation: 0,

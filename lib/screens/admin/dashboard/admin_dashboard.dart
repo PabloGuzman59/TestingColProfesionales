@@ -4,6 +4,8 @@ import '../profesionales/admin_profesionales.dart';
 import '../pagos/admin_pagos.dart';
 import '../../auth/login.dart';
 import '../../../services/api_service.dart';
+import '../notifications/admin_notificaciones.dart' as admin_notif;
+import '../notifications/admin_whatsapp_reminders.dart' as admin_whatsapp;
 
 class AdminDashboard extends StatefulWidget {
   @override
@@ -65,9 +67,77 @@ class _AdminDashboardState extends State<AdminDashboard>
         ),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.menu, color: Colors.black87),
-          onPressed: () {},
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: Icon(Icons.menu, color: Colors.black87),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                builder: (context) => Container(
+                  color: Colors.white,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: Color(0xFFEEEEEE))),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.admin_panel_settings, color: Color(0xFF4A90E2)),
+                            SizedBox(width: 12),
+                            Text(
+                              'Opciones Admin',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ListTile(
+                        leading: Icon(Icons.notifications, color: Color(0xFF4A90E2)),
+                        title: Text('Notificaciones'),
+                        subtitle: Text('Postulaciones y constancias'),
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const admin_notif.AdminNotificaciones(),
+                            ),
+                          );
+                        },
+                      ),
+                      ListTile(
+                        leading: Icon(Icons.message, color: Color(0xFF2FC66F)),
+                        title: Text('WhatsApp Recordatorios'),
+                        subtitle: Text('Enviar recordatorios de defensas'),
+                        onTap: () {
+                          Navigator.pop(context);
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const admin_whatsapp.AdminWhatsappReminders(),
+                            ),
+                          );
+                        },
+                      ),
+                      Divider(height: 0),
+                      ListTile(
+                        leading: Icon(Icons.home, color: Color(0xFF999999)),
+                        title: Text('Volver al Panel'),
+                        onTap: () => Navigator.pop(context),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
         actions: [
           IconButton(

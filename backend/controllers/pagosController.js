@@ -1,4 +1,5 @@
 const db = require("../config/db");
+const { notifyProfessionalPaymentReceived } = require("../services/notificationService");
 
 // Verify if pago exists
 const verificarPago = (req, res) => {
@@ -44,6 +45,44 @@ const getPagos = (req, res) => {
       return res.status(500).json({ error: "Error en la base de datos" });
     }
     res.json({ success: true, pagos: result });
+  });
+};
+
+// Get pago by ID
+const getPagoById = (req, res) => {
+  const { id } = req.params;
+  
+  const query = `
+    SELECT 
+      p.*,
+      u.nombre,
+      u.apellido,
+      u.especialidad,
+      d.estudiante,
+      d.fecha,
+      d.tipo_documento,
+      d.lugar,
+      d.universidad_nombre
+    FROM pagos p
+    LEFT JOIN usuarios u ON p.profesional_id = u.id
+    LEFT JOIN defensas d ON p.defensa_id = d.id
+    WHERE p.id = ?
+  `;
+
+  db.query(query, [id], (err, results) => {
+    if (err) {
+      console.error("[ERROR] Database error:", err);
+      return res.status(500).json({ error: "Error en la base de datos" });
+    }
+    
+    if (results.length === 0) {
+      return res.status(404).json({ error: "Pago no encontrado" });
+    }
+    
+    res.json({ 
+      success: true, 
+      pago: results[0] 
+    });
   });
 };
 
@@ -155,7 +194,7 @@ const updatePagoStatus = (req, res) => {
 
   const query = `UPDATE pagos SET estado = ?, comprobante = ?, fecha_pago = CURDATE() WHERE id = ?`;
 
-  db.query(query, [estado, comprobante || null, id], (err, result) => {
+      db.query(query, [estado, comprobante || null, id], (err, result) => {
     if (err) {
       console.error("[ERROR] Database error:", err);
       return res.status(500).json({ error: "Error al actualizar el pago" });
@@ -163,6 +202,22 @@ const updatePagoStatus = (req, res) => {
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: "Pago no encontrado" });
     }
+
+    // Notify professional if payment was marked as pagado/aprobado
+    if (estado === 'pagado' || estado === 'aprobado') {
+      const pagoQuery = "SELECT profesional_id, defensa_id FROM pagos WHERE id = ?";
+      db.query(pagoQuery, [id], (err, pagos) => {
+        if (!err && pagos.length > 0) {
+          const pago = pagos[0];
+          notifyProfessionalPaymentReceived(
+            pago.profesional_id,
+            pago.defensa_id,
+            'tu pago'
+          );
+        }
+      });
+    }
+
     res.json({ success: true, message: "Pago actualizado exitosamente" });
   });
 };
@@ -200,7 +255,7 @@ const uploadComprobante = (req, res) => {
   console.log("[v0] Comprobante ruta:", comprobanteRuta);
 
   const query = `UPDATE pagos 
-    SET comprobante = ?, estado = 'aprobado', fecha_pago = CURDATE() 
+    SET comprobante = ?, estado = 'pagado', fecha_pago = CURDATE() 
     WHERE id = ?`;
 
   db.query(query, [comprobanteRuta, id], (err, result) => {
@@ -220,6 +275,19 @@ const uploadComprobante = (req, res) => {
         success: false 
       });
     }
+
+    // Notify professional about payment
+    const pagoQuery = "SELECT profesional_id, defensa_id FROM pagos WHERE id = ?";
+    db.query(pagoQuery, [id], (err, pagos) => {
+      if (!err && pagos.length > 0) {
+        const pago = pagos[0];
+        notifyProfessionalPaymentReceived(
+          pago.profesional_id,
+          pago.defensa_id,
+          'Bs. ' + (req.body.monto || 'X')
+        );
+      }
+    });
 
     console.log("[v0] Comprobante uploaded successfully for pago:", id);
     res.status(200).json({
@@ -310,6 +378,7 @@ const getCompletedDefensePayments = (req, res) => {
 
 module.exports = {
   getPagos,
+  getPagoById,
   getPagosByProfesional,
   getPagosByEstado,
   createPago,
@@ -318,4 +387,4 @@ module.exports = {
   uploadComprobante,
   getCompletedDefensePayments,
   verificarPago
-};
+  };

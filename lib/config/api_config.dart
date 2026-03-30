@@ -1,12 +1,10 @@
 /// API Configuration
-/// Change API_BASE_URL when deploying to production
-/// Emulator: http://10.0.2.2:3000/api
-/// Localhost: http://localhost:3000/api
-/// Production: https://your-domain.com/api
+/// Connecting to real MySQL server at db45801.public.databaseasp.net
+/// Make sure your backend server is running on port 3000
 
 class ApiConfig {
-  // CHANGE THIS LINE WHEN DEPLOYING TO PRODUCTION
-  static const String API_BASE_URL = 'http://10.0.2.2:3000/api';
+  // Real server connection
+  static const String API_BASE_URL = 'http://192.168.56.1:3000/api'; // Update IP with your backend server IP
   static const String BASE_URL = API_BASE_URL;
 
   // Auth endpoints

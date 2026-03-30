@@ -486,32 +486,44 @@ Future<Defensa> getDefensaById(int id) async {
   }
 
   static Future<Map<String, dynamic>> getDefensasDisponibles() async {
-    try {
-      final response = await http.get(
-        Uri.parse('${ApiConfig.BASE_URL}/defensas'),
-      );
+  try {
+    // Intentar obtener solo defensas con estado pendiente/activa
+    final response = await http.get(
+      Uri.parse('${ApiConfig.BASE_URL}/defensas?estado=pendiente'),
+    );
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        List<dynamic> defensasList = [];
-        
-        // Handle both direct array and wrapped response
-        if (data is List) {
-          defensasList = data;
-        } else if (data is Map && data['defensas'] != null) {
-          defensasList = data['defensas'] is List ? data['defensas'] : [];
-        }
-        
-        return {
-          'success': true,
-          'defensas': defensasList,
-        };
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      List<dynamic> defensasList = [];
+      
+      // Handle both direct array and wrapped response
+      if (data is List) {
+        defensasList = data;
+      } else if (data is Map && data['defensas'] != null) {
+        defensasList = data['defensas'] is List ? data['defensas'] : [];
       }
-      return {'success': false, 'defensas': []};
-    } catch (e) {
-      return {'success': false, 'defensas': [], 'message': 'Error: $e'};
+      
+      // Filtrar adicionalmente en el frontend para asegurar
+      final defensasFiltradas = defensasList.where((d) {
+        final estado = d['estado']?.toString().toLowerCase() ?? '';
+        final fecha = DateTime.tryParse(d['fecha'] ?? '');
+        final isFechaFutura = fecha != null && fecha.isAfter(DateTime.now());
+        
+        // Solo mostrar defensas que NO estén finalizadas/completadas y que tengan fecha futura
+        return (estado == 'pendiente' || estado == 'activa' || estado == 'en_curso') && 
+               isFechaFutura;
+      }).toList();
+      
+      return {
+        'success': true,
+        'defensas': defensasFiltradas,
+      };
     }
+    return {'success': false, 'defensas': []};
+  } catch (e) {
+    return {'success': false, 'defensas': [], 'message': 'Error: $e'};
   }
+}
 
   static Future<Map<String, dynamic>> getDefensaByIdStatic(int defensaId) async {
     try {
@@ -1128,53 +1140,89 @@ Future<Defensa> getDefensaById(int id) async {
   }
 
   // ==================== CONSTANCIA UPLOAD ====================
-  static Future<Map<String, dynamic>> subirConstancia(
-    int postulacionId,
-    File constanciaFile,
-  ) async {
-    try {
-      var request = http.MultipartRequest(
-        'POST',
-        Uri.parse('${ApiConfig.BASE_URL}/postulaciones/$postulacionId/certificate'),
-      );
-
-      if (await constanciaFile.exists()) {
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'certificate',
-            constanciaFile.path,
-          ),
-        );
-      } else {
-        return {
-          'success': false,
-          'message': 'El archivo no existe',
-        };
-      }
-
-      final response = await request.send();
-      final responseBody = await response.stream.bytesToString();
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        final data = jsonDecode(responseBody);
-        return {
-          'success': true,
-          'message': data['message'] ?? 'Constancia subida exitosamente',
-        };
-      }
-
+// ==================== CONSTANCIA UPLOAD ====================
+// ==================== CONSTANCIA UPLOAD ====================
+static Future<Map<String, dynamic>> subirConstancia(
+  int postulacionId,
+  File constanciaFile,
+) async {
+  try {
+    print('[v0] === STARTING UPLOAD ===');
+    print('[v0] Postulacion ID: $postulacionId');
+    print('[v0] File path: ${constanciaFile.path}');
+    
+    // Verificar que el archivo existe
+    if (!await constanciaFile.exists()) {
       return {
         'success': false,
-        'message': 'Error al subir constancia: ${response.statusCode}',
-      };
-    } catch (e) {
-      return {
-        'success': false,
-        'message': 'Error: $e',
+        'message': 'El archivo no existe',
       };
     }
-  }
 
+    // Verificar tamaño del archivo
+    final fileSize = await constanciaFile.length();
+    print('[v0] File size: $fileSize bytes');
+    
+    if (fileSize > 10 * 1024 * 1024) {
+      return {
+        'success': false,
+        'message': 'El archivo no debe exceder los 10MB',
+      };
+    }
+
+    // PROBAR CON DIFERENTES NOMBRES DE CAMPO
+    // Cambia el nombre del campo aquí para probar
+    
+    // Opción 1: constancia (sin guión bajo)
+    // Opción 2: certificate
+    // Opción 3: file
+    // Opción 4: archivo
+    // Opción 5: constancia_asistencia (con guión bajo)
+    
+    final fieldName = 'constancia'; // CAMBIA ESTE VALOR PARA PROBAR
+    
+    print('[v0] Trying field name: "$fieldName"');
+    
+    // Crear la solicitud multipart
+    var request = http.MultipartRequest(
+      'POST',
+      Uri.parse('${ApiConfig.BASE_URL}/postulaciones/$postulacionId/certificate'),
+    );
+
+    // Agregar el archivo con el nombre de campo a probar
+    request.files.add(
+      await http.MultipartFile.fromPath(
+        fieldName,  // Cambia esto para probar diferentes nombres
+        constanciaFile.path,
+      ),
+    );
+
+    // Enviar la solicitud
+    final response = await request.send();
+    final responseBody = await response.stream.bytesToString();
+
+    print('[v0] Upload response status: ${response.statusCode}');
+    print('[v0] Upload response body: $responseBody');
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return {
+        'success': true,
+        'message': 'Constancia subida exitosamente',
+      };
+    }
+
+    return {
+      'success': false,
+      'message': 'Error al subir constancia: ${response.statusCode}',
+    };
+  } catch (e) {
+    print('[v0] Error uploading certificate: $e');
+    return {
+      'success': false,
+      'message': 'Error: $e',
+    };
+  }
+}
   // ==================== PROFESIONAL UPDATE ====================
   static Future<Map<String, dynamic>> updateProfesional(int profesionalId, Profesional profesional) async {
     try {
@@ -1233,6 +1281,166 @@ Future<Defensa> getDefensaById(int id) async {
         'success': false,
         'message': 'Error: $e',
       };
+    }
+  }
+
+  // ==================== NOTIFICACIONES ====================
+ static Future<Map<String, dynamic>> getNotificaciones(
+  int usuarioId, {
+  bool? leida,
+}) async {
+  try {
+    String url = '${ApiConfig.BASE_URL}/notificaciones/$usuarioId';
+    if (leida != null) {
+      url += '?leida=${leida ? 'true' : 'false'}';
+    }
+
+    final response = await http.get(Uri.parse(url));
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      
+      // Manejar diferentes formatos de respuesta
+      List<dynamic> notificaciones = [];
+      if (data is List) {
+        notificaciones = data;
+      } else if (data is Map && data.containsKey('notificaciones')) {
+        notificaciones = data['notificaciones'] is List ? data['notificaciones'] : [];
+      } else if (data is Map && data.containsKey('data')) {
+        notificaciones = data['data'] is List ? data['data'] : [];
+      }
+      
+      return {
+        'success': true,
+        'notificaciones': notificaciones,
+        'count': notificaciones.length,
+      };
+    }
+    return {'success': false, 'notificaciones': [], 'count': 0};
+  } catch (e) {
+    print('Error getting notifications: $e');
+    return {'success': false, 'notificaciones': [], 'count': 0};
+  }
+}
+ static Future<Map<String, dynamic>> markNotificationAsRead(int notificacionId, int usuarioId) async {
+  try {
+    final response = await http.put(
+      Uri.parse('${ApiConfig.BASE_URL}/notificaciones/$notificacionId/read'),
+      headers: {'Content-Type': 'application/json'},
+    );
+
+    if (response.statusCode == 200) {
+      // Obtener el nuevo contador de no leídas
+      final unreadCount = await getNotificacionesNoLeidas(usuarioId);
+      return {
+        'success': true, 
+        'message': 'Notificación marcada como leída',
+        'unreadCount': unreadCount['count'] ?? 0,
+      };
+    }
+    return {'success': false, 'message': 'Error'};
+  } catch (e) {
+    return {'success': false, 'message': 'Error: $e'};
+  }
+}
+
+  static Future<Map<String, dynamic>> markAllNotificationsAsRead(int usuarioId) async {
+    try {
+      final response = await http.put(
+        Uri.parse('${ApiConfig.BASE_URL}/notificaciones/$usuarioId/read-all'),
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': 'Todas marcadas como leídas'};
+      }
+      return {'success': false, 'message': 'Error'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
+static Future<Map<String, dynamic>> getNotificacionesNoLeidas(int usuarioId) async {
+  try {
+    final response = await http.get(
+      Uri.parse('${ApiConfig.BASE_URL}/notificaciones/$usuarioId?leida=false'),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final notificaciones = data['notificaciones'] ?? [];
+      return {
+        'success': true,
+        'count': notificaciones.length,
+        'notificaciones': notificaciones,
+      };
+    }
+    return {'success': false, 'count': 0, 'notificaciones': []};
+  } catch (e) {
+    print('Error getting unread notifications: $e');
+    return {'success': false, 'count': 0, 'notificaciones': []};
+  }
+}
+
+  static Future<Map<String, dynamic>> getAdminNotificaciones() async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/notificaciones/admin/list'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {
+          'success': true,
+          'notificaciones': data['notificaciones'] ?? [],
+        };
+      }
+      return {'success': false, 'notificaciones': []};
+    } catch (e) {
+      return {'success': false, 'notificaciones': []};
+    }
+  }
+
+  // ==================== WHATSAPP REMINDERS ====================
+  static Future<Map<String, dynamic>> getAllWhatsappReminders() async {
+    try {
+      final response = await http.get(
+        Uri.parse('${ApiConfig.BASE_URL}/whatsapp/reminders/all'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return {
+          'success': true,
+          'reminders': data['reminders'] ?? [],
+          'total': data['total'] ?? 0,
+        };
+      }
+      return {'success': false, 'reminders': [], 'total': 0};
+    } catch (e) {
+      return {'success': false, 'reminders': [], 'total': 0};
+    }
+  }
+
+  static Future<Map<String, dynamic>> recordWhatsappReminder(
+    int defensaId,
+    int profesionalId,
+  ) async {
+    try {
+      final response = await http.post(
+        Uri.parse('${ApiConfig.BASE_URL}/whatsapp/reminder/record'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'defensaId': defensaId,
+          'profesionalId': profesionalId,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': 'Recordatorio registrado'};
+      }
+      return {'success': false, 'message': 'Error'};
+    } catch (e) {
+      return {'success': false, 'message': 'Error: $e'};
     }
   }
 }
