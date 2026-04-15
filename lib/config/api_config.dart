@@ -1,10 +1,10 @@
 /// API Configuration
 /// Connecting to real MySQL server at db45801.public.databaseasp.net
 /// Make sure your backend server is running on port 3000
-
+//http://10.0.2.2:3000/api
 class ApiConfig {
   // Real server connection
-  static const String API_BASE_URL = 'http://10.0.2.2:3000/api'; // Update IP with your backend server IP
+  static const String API_BASE_URL = 'https://backen-colegio-profesionales.onrender.com/api'; // Update IP with your backend server IP
   static const String BASE_URL = API_BASE_URL;
 
   // Auth endpoints
