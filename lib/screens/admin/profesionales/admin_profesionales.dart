@@ -274,7 +274,7 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
                                               style: TextStyle(
                                                 fontSize: 17,
                                                 fontWeight: FontWeight.w700,
-                                                color: Color(0xFF2C3E50),
+                                                color: Color(0xFF041A54),
                                               ),
                                             ),
                                             SizedBox(height: 6),

@@ -136,7 +136,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF2C3E50),
+                                color: Color(0xFF041A54),
                               ),
                             ),
                             SizedBox(height: 4),
@@ -189,7 +189,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF2C3E50),
+                            color: Color(0xFF041A54),
                           ),
                         ),
                         SizedBox(height: 12),
@@ -297,7 +297,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2C3E50),
+                      color: Color(0xFF041A54),
                     ),
                   ),
                   SizedBox(height: 12),
@@ -346,7 +346,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                       '$dia  $horaInicio - $horaFin',
                                       style: TextStyle(
                                         fontSize: 13,
-                                        color: Color(0xFF2C3E50),
+                                        color: Color(0xFF041A54),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -372,7 +372,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF2C3E50),
+                      color: Color(0xFF041A54),
                     ),
                   ),
                   SizedBox(height: 12),
@@ -424,7 +424,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF2C3E50),
+                                            color: Color(0xFF041A54),
                                           ),
                                         ),
                                         SizedBox(height: 4),
@@ -468,7 +468,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                   'Monto: Bs. ${monto.toStringAsFixed(2)}',
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Color(0xFF2C3E50),
+                                    color: Color(0xFF041A54),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -594,7 +594,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
             value,
             style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF2C3E50),
+              color: Color(0xFF041A54),
             ),
             overflow: TextOverflow.ellipsis,
           ),

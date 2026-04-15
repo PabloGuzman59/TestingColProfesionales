@@ -140,7 +140,7 @@ class _HistorialDefensasTabState extends State<HistorialDefensasTab> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF2C3E50),
+                          color: Color(0xFF041A54),
                         ),
                       ),
                       SizedBox(height: 4),

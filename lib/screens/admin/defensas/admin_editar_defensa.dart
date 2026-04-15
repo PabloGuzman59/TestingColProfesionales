@@ -321,6 +321,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
               'Tipo de Documento Académico',
               DropdownButtonFormField<String>(
                 value: selectedTipo,
+                isExpanded: true,
                 decoration: _inputDecoration(),
                 items: tiposDocumento.map((tipo) {
                   return DropdownMenuItem<String>(
@@ -384,6 +385,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
               'Universidad',
               DropdownButtonFormField<String>(
                 value: selectedUniversidad,
+                isExpanded: true,
                 decoration: _inputDecoration(),
                 items: universidadesBolivia.map((uni) {
                   return DropdownMenuItem<String>(
@@ -452,7 +454,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
                                 Text(
                                   nombreDocumento ?? 'Haz clic para seleccionar archivo',
                                   style: TextStyle(
-                                    color: nombreDocumento != null ? const Color(0xFF2FC66F) : const Color(0xFF2C3E50),
+                                    color: nombreDocumento != null ? const Color(0xFF2FC66F) : const Color(0xFF041A54),
                                     fontWeight: FontWeight.w500,
                                   ),
                                   overflow: TextOverflow.ellipsis,

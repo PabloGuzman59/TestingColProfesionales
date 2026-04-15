@@ -145,117 +145,245 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cambiar Contraseña'),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF2C3E50),
         elevation: 0,
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF041A54),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF041A54).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.lock_outline,
+                color: Color(0xFF041A54),
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Cambiar Contraseña',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 32),
-            Text(
-              widget.esPrivilegido
-                  ? 'Crea tu contraseña'
-                  : 'Cambiar contraseña',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              widget.esPrivilegido
-                  ? 'Esta es tu primera vez. Por favor crea una contraseña segura.'
-                  : 'Ingresa tu contraseña actual y luego tu nueva contraseña.',
-              style: const TextStyle(color: Color(0xFF7F8C8D)),
+            const SizedBox(height: 20),
+            // Encabezado
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF041A54).withOpacity(0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF041A54).withOpacity(0.2),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.esPrivilegido
+                        ? 'Crear Tu Contraseña'
+                        : 'Cambiar Contraseña',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF041A54),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.esPrivilegido
+                        ? 'Esta es tu primera vez. Crea una contraseña segura con al menos 6 caracteres.'
+                        : 'Ingresa tu contraseña actual y luego tu nueva contraseña.',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF7F8C8D),
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 32),
             if (!widget.esPrivilegido) ...[
-              // Campo de contraseña actual (solo si no es primera vez)
-              Text(
+              // Campo de contraseña actual
+              const Text(
                 'Contraseña Actual',
-                style: Theme.of(context).textTheme.bodySmall,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF041A54),
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               TextField(
                 controller: contrasenaActualController,
                 obscureText: !mostrarActual,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.lock_outlined),
+                  labelText: 'Ingresa tu contraseña actual',
+                  prefixIcon: const Icon(Icons.lock_outlined,
+                      color: Color(0xFF041A54)),
                   suffixIcon: IconButton(
-                    icon: Icon(mostrarActual
-                        ? Icons.visibility
-                        : Icons.visibility_off),
+                    icon: Icon(
+                      mostrarActual
+                          ? Icons.visibility
+                          : Icons.visibility_off,
+                      color: const Color(0xFF041A54),
+                    ),
                     onPressed: () {
                       setState(() {
                         mostrarActual = !mostrarActual;
                       });
                     },
                   ),
+                  filled: true,
+                  fillColor: const Color(0xFFF5F6FA),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFE8EAED),
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFE8EAED),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(
+                      color: Color(0xFF041A54),
+                      width: 2,
+                    ),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 14),
+                      horizontal: 16, vertical: 14),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
             ],
             // Campo de contraseña nueva
-            Text(
+            const Text(
               'Nueva Contraseña',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF041A54),
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             TextField(
               controller: contrasenaNewController,
               obscureText: !mostrarNueva,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.lock_outlined),
+                labelText: 'Mínimo 6 caracteres',
+                prefixIcon: const Icon(Icons.lock_outlined,
+                    color: Color(0xFF041A54)),
                 suffixIcon: IconButton(
-                  icon: Icon(mostrarNueva
-                      ? Icons.visibility
-                      : Icons.visibility_off),
+                  icon: Icon(
+                    mostrarNueva
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                    color: const Color(0xFF041A54),
+                  ),
                   onPressed: () {
                     setState(() {
                       mostrarNueva = !mostrarNueva;
                     });
                   },
                 ),
+                filled: true,
+                fillColor: const Color(0xFFF5F6FA),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFE8EAED),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFE8EAED),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF041A54),
+                    width: 2,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 14),
+                    horizontal: 16, vertical: 14),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             // Campo de confirmación
-            Text(
+            const Text(
               'Confirmar Contraseña',
-              style: Theme.of(context).textTheme.bodySmall,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF041A54),
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             TextField(
               controller: confirmarController,
               obscureText: !mostrarConfirmar,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.lock_outlined),
+                labelText: 'Confirma tu nueva contraseña',
+                prefixIcon: const Icon(Icons.lock_outlined,
+                    color: Color(0xFF041A54)),
                 suffixIcon: IconButton(
-                  icon: Icon(mostrarConfirmar
-                      ? Icons.visibility
-                      : Icons.visibility_off),
+                  icon: Icon(
+                    mostrarConfirmar
+                        ? Icons.visibility
+                        : Icons.visibility_off,
+                    color: const Color(0xFF041A54),
+                  ),
                   onPressed: () {
                     setState(() {
                       mostrarConfirmar = !mostrarConfirmar;
                     });
                   },
                 ),
+                filled: true,
+                fillColor: const Color(0xFFF5F6FA),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFE8EAED),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xFFE8EAED),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  borderSide: const BorderSide(
+                    color: Color(0xFF041A54),
+                    width: 2,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 14),
+                    horizontal: 16, vertical: 14),
               ),
             ),
             const SizedBox(height: 32),
@@ -264,22 +392,35 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
               child: ElevatedButton(
                 onPressed: isLoading ? null : _cambiarContrasena,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4A90E2),
+                  backgroundColor: const Color(0xFF041A54),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  elevation: 2,
                 ),
                 child: isLoading
                     ? const SizedBox(
                         height: 20,
                         width: 20,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(Colors.white),
+                          strokeWidth: 2.5,
+                          valueColor:
+                              AlwaysStoppedAnimation(Colors.white),
                         ),
                       )
-                    : const Text('Cambiar Contraseña'),
+                    : const Text(
+                        'Cambiar Contraseña',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.3,
+                        ),
+                      ),
               ),
             ),
+            const SizedBox(height: 16),
           ],
         ),
       ),

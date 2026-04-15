@@ -55,21 +55,39 @@ class _AdminDashboardState extends State<AdminDashboard>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xFFF5F5F5),
+      backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        title: Text(
-          'Panel Administrativo',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.black87,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: Icon(Icons.menu, color: Colors.black87),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF041A54),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF041A54).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.admin_panel_settings,
+                color: Color(0xFF041A54),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Panel Administrativo',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF041A54),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined, color: Color(0xFF041A54)),
             onPressed: () {
               showModalBottomSheet(
                 context: context,
@@ -79,57 +97,72 @@ class _AdminDashboardState extends State<AdminDashboard>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: Color(0xFFEEEEEE))),
+                        padding: const EdgeInsets.all(16),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(color: Color(0xFFE8EAED))),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.admin_panel_settings, color: Color(0xFF4A90E2)),
-                            SizedBox(width: 12),
-                            Text(
-                              'Opciones Admin',
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF041A54).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(Icons.notifications,
+                                  color: Color(0xFF041A54)),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text(
+                              'Funciones Especiales',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Colors.black87,
+                                color: Color(0xFF041A54),
                               ),
                             ),
                           ],
                         ),
                       ),
                       ListTile(
-                        leading: Icon(Icons.notifications, color: Color(0xFF4A90E2)),
-                        title: Text('Notificaciones'),
-                        subtitle: Text('Postulaciones y constancias'),
+                        leading: const Icon(Icons.notifications,
+                            color: Color(0xFF041A54)),
+                        title: const Text('Notificaciones'),
+                        subtitle: const Text('Postulaciones y constancias'),
                         onTap: () {
                           Navigator.pop(context);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const admin_notif.AdminNotificaciones(),
+                              builder: (context) =>
+                                  const admin_notif.AdminNotificaciones(),
                             ),
                           );
                         },
                       ),
                       ListTile(
-                        leading: Icon(Icons.message, color: Color(0xFF2FC66F)),
-                        title: Text('WhatsApp Recordatorios'),
-                        subtitle: Text('Enviar recordatorios de defensas'),
+                        leading: const Icon(Icons.message,
+                            color: Color(0xFF27AE60)),
+                        title: const Text('WhatsApp Recordatorios'),
+                        subtitle:
+                            const Text('Enviar recordatorios de defensas'),
                         onTap: () {
                           Navigator.pop(context);
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const admin_whatsapp.AdminWhatsappReminders(),
+                              builder: (context) =>
+                                  const admin_whatsapp.AdminWhatsappReminders(),
                             ),
                           );
                         },
                       ),
-                      Divider(height: 0),
+                      const Divider(height: 0),
                       ListTile(
-                        leading: Icon(Icons.home, color: Color(0xFF999999)),
-                        title: Text('Volver al Panel'),
+                        leading: const Icon(Icons.close,
+                            color: Color(0xFF7F8C8D)),
+                        title: const Text('Cerrar'),
                         onTap: () => Navigator.pop(context),
                       ),
                     ],
@@ -138,75 +171,120 @@ class _AdminDashboardState extends State<AdminDashboard>
               );
             },
           ),
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.logout, color: Colors.black87),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (BuildContext context) => AlertDialog(
-                  title: Text('Cerrar Sesión'),
-                  content: Text('¿Estás seguro de que deseas cerrar sesión?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text('Cancelar'),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (context) => Login()),
-                        );
-                      },
-                      child: Text('Cerrar Sesión', style: TextStyle(color: Colors.red)),
-                    ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, color: Color(0xFF041A54)),
+            onSelected: (value) {
+              if (value == 'logout') {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) => AlertDialog(
+                    title: const Text('Cerrar Sesión'),
+                    content: const Text(
+                        '¿Estás seguro de que deseas cerrar sesión?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(builder: (context) => Login()),
+                          );
+                        },
+                        child: const Text('Cerrar Sesión',
+                            style:
+                                TextStyle(color: Color(0xFFE74C3C))),
+                      ),
+                    ],
+                  ),
+                );
+              }
+            },
+            itemBuilder: (BuildContext context) => [
+              const PopupMenuItem<String>(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout, color: Color(0xFFE74C3C), size: 20),
+                    SizedBox(width: 12),
+                    Text('Cerrar Sesión'),
                   ],
                 ),
-              );
-            },
+              ),
+            ],
           ),
         ],
       ),
       body: Column(
         children: [
-          // Welcome Section
+          // Welcome Section mejorada
           Container(
-            color: Colors.white,
-            padding: EdgeInsets.all(16),
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF041A54),
+                  Color(0xFF2980B9),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF041A54).withOpacity(0.2),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.check_circle, color: Color(0xFF4A90E2), size: 24),
-                    SizedBox(width: 8),
-                    Text(
-                      'Bienvenida',
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.check_circle,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Text(
+                      'Bienvenido',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF4A90E2),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 8),
-                Text(
-                  'Gestiona defensas académicas y profesionales de forma eficiente',
+                const SizedBox(height: 12),
+                const Text(
+                  'Gestiona defensas académicas, profesionales y pagos de forma eficiente',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF999999),
+                    color: Color(0xFFECF0F1),
+                    height: 1.5,
                   ),
                 ),
               ],
             ),
           ),
 
-          // Stats Section
+          // Stats Section mejorada
           Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -214,37 +292,38 @@ class _AdminDashboardState extends State<AdminDashboard>
                   icon: Icons.description,
                   number: defensasAbiertas.toString(),
                   label: 'Defensas\nAbiertas',
-                  color: Color(0xFF4A90E2),
+                  color: const Color(0xFF041A54),
                 ),
                 _buildStatCard(
                   icon: Icons.people,
                   number: profesionalesPendientes.toString(),
                   label: 'Pendientes',
-                  color: Color(0xFFF5A623),
+                  color: const Color(0xFFF39C12),
                 ),
                 _buildStatCard(
                   icon: Icons.check_circle,
                   number: defensasCompletadas.toString(),
                   label: 'Completadas',
-                  color: Color(0xFF2FC66F),
+                  color: const Color(0xFF27AE60),
                 ),
               ],
             ),
           ),
 
-          // Tab Bar
+          // Tab Bar mejorado
           Container(
             color: Colors.white,
             child: TabBar(
               controller: _tabController,
-              tabs: [
+              tabs: const [
                 Tab(text: 'Defensas'),
                 Tab(text: 'Profesionales'),
                 Tab(text: 'Pagos'),
               ],
-              labelColor: Color(0xFF4A90E2),
-              unselectedLabelColor: Color(0xFF999999),
-              indicatorColor: Color(0xFF4A90E2),
+              labelColor: const Color(0xFF041A54),
+              unselectedLabelColor: const Color(0xFF7F8C8D),
+              indicatorColor: const Color(0xFF041A54),
+              indicatorWeight: 3,
             ),
           ),
 
@@ -270,51 +349,47 @@ class _AdminDashboardState extends State<AdminDashboard>
     required String label,
     required Color color,
   }) {
-    return Container(
-      width: 100,
-      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
+    return Card(
+      elevation: 2,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(14),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(icon, color: color, size: 28),
             ),
-            child: Icon(icon, color: Colors.white, size: 28),
-          ),
-          SizedBox(height: 12),
-          Text(
-            number,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF2C3E50),
+            const SizedBox(height: 12),
+            Text(
+              number,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF041A54),
+              ),
             ),
-          ),
-          SizedBox(height: 8),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 11,
-              color: Color(0xFF999999),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: Color(0xFF7F8C8D),
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

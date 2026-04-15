@@ -268,7 +268,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                   ),
@@ -496,7 +496,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
             value,
             style: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF2C3E50),
+              color: Color(0xFF041A54),
               fontWeight: FontWeight.w600,
             ),
             overflow: TextOverflow.ellipsis,

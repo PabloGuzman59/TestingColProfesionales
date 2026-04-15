@@ -106,151 +106,214 @@ class _PanelProfesionalState extends State<PanelProfesional> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(
-          icon: Stack(
-            children: [
-              const Icon(Icons.notifications_outlined, color: Color(0xFF4A90E2)),
-              if (_notificacionesPendientes > 0)
-                Positioned(
-                  right: 0,
-                  top: 0,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    constraints: const BoxConstraints(
-                      minWidth: 16,
-                      minHeight: 16,
-                    ),
-                    child: Text(
-                      _notificacionesPendientes > 9 ? '9+' : '$_notificacionesPendientes',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          tooltip: 'Notificaciones',
-          onPressed: () async {
-            final result = await Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => NotificacionesScreen(
-                  profesionalId: widget.profesionalId,
-                ),
-              ),
-            );
-            
-            // Recargar contador al volver de notificaciones
-            if (result == true) {
-              _loadNotificacionesPendientes();
-            }
-          },
-        ),
-        title: const Text('Panel Profesional'),
-        centerTitle: true,
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF2C3E50),
+        foregroundColor: const Color(0xFF041A54),
+        title: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF041A54).withOpacity(0.1),
+              ),
+              child: const Icon(
+                Icons.person,
+                color: Color(0xFF041A54),
+              ),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Mi Panel',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.lock_outline, color: Color(0xFF2C3E50)),
-            tooltip: 'Cambiar Contraseña',
-            onPressed: () {
-              Navigator.of(context).push(
+            icon: Stack(
+              children: [
+                const Icon(Icons.notifications_outlined, color: Color(0xFF041A54)),
+                if (_notificacionesPendientes > 0)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE74C3C),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
+                      child: Text(
+                        _notificacionesPendientes > 9 ? '9+' : '$_notificacionesPendientes',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            tooltip: 'Notificaciones',
+            onPressed: () async {
+              final result = await Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (context) => cambiar_mod.CambiarContrasenaScreen(
-                    usuarioId: widget.profesionalId,
-                    esPrivilegido: false,
+                  builder: (context) => NotificacionesScreen(
+                    profesionalId: widget.profesionalId,
                   ),
                 ),
               );
+
+              if (result == true) {
+                _loadNotificacionesPendientes();
+              }
             },
           ),
-          IconButton(
-            icon: const Icon(Icons.logout, color: Color(0xFF2C3E50)),
-            tooltip: 'Cerrar Sesión',
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (BuildContext context) => AlertDialog(
-                  title: const Text('Cerrar Sesión'),
-                  content: const Text('¿Estás seguro de que deseas cerrar sesión?'),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Cancelar'),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, color: Color(0xFF041A54)),
+            onSelected: (value) {
+              if (value == 'cambiar_contrasena') {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => cambiar_mod.CambiarContrasenaScreen(
+                      usuarioId: widget.profesionalId,
+                      esPrivilegido: false,
                     ),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (context) => const Login()),
-                        );
-                      },
-                      child: const Text('Cerrar Sesión', style: TextStyle(color: Colors.red)),
-                    ),
+                  ),
+                );
+              } else if (value == 'logout') {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) => AlertDialog(
+                    title: const Text('Cerrar Sesión'),
+                    content: const Text('¿Estás seguro de que deseas cerrar sesión?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Cancelar'),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).pushReplacement(
+                            MaterialPageRoute(builder: (context) => const Login()),
+                          );
+                        },
+                        child: const Text('Cerrar Sesión',
+                            style: TextStyle(color: Color(0xFFE74C3C))),
+                      ),
+                    ],
+                  ),
+                );
+              }
+            },
+            itemBuilder: (BuildContext context) => [
+              const PopupMenuItem<String>(
+                value: 'cambiar_contrasena',
+                child: Row(
+                  children: [
+                    Icon(Icons.lock_outline, color: Color(0xFF041A54), size: 20),
+                    SizedBox(width: 12),
+                    Text('Cambiar Contraseña'),
                   ],
                 ),
-              );
-            },
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout, color: Color(0xFFE74C3C), size: 20),
+                    SizedBox(width: 12),
+                    Text('Cerrar Sesión'),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
       body: Column(
         children: [
-          // Greeting Card
+          // Greeting Card mejorado
           Container(
-            margin: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+            margin: const EdgeInsets.fromLTRB(16, 16, 16, 20),
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFFF5F6FA),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF041A54),
+                  Color(0xFF2980B9),
+                ],
+              ),
               borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF041A54).withOpacity(0.3),
+                  blurRadius: 15,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    const Icon(
-                      Icons.waving_hand,
-                      color: Color(0xFF4A90E2),
-                      size: 28,
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.waving_hand,
+                        color: Colors.white,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Hola, ${_profesional?.nombre}!',
+                        'Bienvenido, ${_profesional?.nombre}!',
                         style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF2C3E50),
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 const Text(
-                  'Explora defensas disponibles y gestiona tu calendario',
+                  'Explora defensas disponibles y gestiona tu participación académica',
                   style: TextStyle(
-                    fontSize: 15,
-                    color: Color(0xFF7F8C8D),
+                    fontSize: 14,
+                    color: Color(0xFFECF0F1),
                     height: 1.5,
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ],
             ),
           ),
-          // Stats Cards
+          // Stats Cards mejorados
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -258,7 +321,7 @@ class _PanelProfesionalState extends State<PanelProfesional> {
                   icon: Icons.calendar_today,
                   label: 'Disponibles',
                   value: _defensasDisponibles.toString(),
-                  color: const Color(0xFF4A90E2),
+                  color: const Color(0xFF041A54),
                 ),
                 _buildStatCard(
                   icon: Icons.assignment,
@@ -270,15 +333,14 @@ class _PanelProfesionalState extends State<PanelProfesional> {
                   icon: Icons.check_circle,
                   label: 'Completadas',
                   value: _defensasCompletadas.toString(),
-                  color: const Color(0xFF2FC66F),
+                  color: const Color(0xFF27AE60),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          // Tab Navigation
+          // Tab Navigation mejorado
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -291,8 +353,8 @@ class _PanelProfesionalState extends State<PanelProfesional> {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          // Tab Content - IMPORTANTE: Expanded para darle altura al contenido
+          const SizedBox(height: 12),
+          // Tab Content
           Expanded(
             child: _buildTabContent(),
           ),
@@ -308,37 +370,39 @@ class _PanelProfesionalState extends State<PanelProfesional> {
     required Color color,
   }) {
     return Card(
-      elevation: 0,
+      elevation: 2,
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: color.withOpacity(0.15),
+                color: color.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: color, size: 32),
+              child: Icon(icon, color: color, size: 28),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             Text(
               value,
               style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF2C3E50),
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF041A54),
               ),
             ),
             const SizedBox(height: 6),
             Text(
               label,
+              textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 13,
+                fontSize: 12,
                 color: Color(0xFF7F8C8D),
                 fontWeight: FontWeight.w500,
               ),
@@ -355,23 +419,36 @@ class _PanelProfesionalState extends State<PanelProfesional> {
       onTap: () {
         setState(() => _selectedTab = index);
       },
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
         margin: const EdgeInsets.only(right: 12),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF4A90E2) : Colors.white,
-          borderRadius: BorderRadius.circular(8),
+          color: isSelected ? const Color(0xFF041A54) : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: isSelected ? const Color(0xFF4A90E2) : const Color(0xFFE0E0E0),
-            width: 1.5,
+            color: isSelected
+                ? const Color(0xFF041A54)
+                : const Color(0xFFE0E0E0),
+            width: 2,
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF041A54).withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : [],
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF2C3E50),
+            color: isSelected ? Colors.white : const Color(0xFF041A54),
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             fontSize: 14,
+            letterSpacing: 0.2,
           ),
         ),
       ),

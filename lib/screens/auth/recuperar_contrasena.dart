@@ -52,7 +52,7 @@ class _RecuperarContrasenaScreenState extends State<RecuperarContrasenaScreen> {
       appBar: AppBar(
         title: const Text('Recuperar Contraseña'),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF2C3E50),
+        foregroundColor: const Color(0xFF041A54),
         elevation: 0,
       ),
       body: SingleChildScrollView(

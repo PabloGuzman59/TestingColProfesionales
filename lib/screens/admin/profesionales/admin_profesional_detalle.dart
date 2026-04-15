@@ -112,7 +112,7 @@ class _AdminProfesionalDetalleScreenState
       appBar: AppBar(
         title: Text(
           'Perfil Profesional',
-          style: TextStyle(color: Color(0xFF2C3E50), fontWeight: FontWeight.w600),
+          style: TextStyle(color: Color(0xFF041A54), fontWeight: FontWeight.w600),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
@@ -179,7 +179,7 @@ class _AdminProfesionalDetalleScreenState
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -367,7 +367,7 @@ class _AdminProfesionalDetalleScreenState
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2C3E50),
+                                    color: Color(0xFF041A54),
                                   ),
                                 ),
                               ],
@@ -414,7 +414,7 @@ class _AdminProfesionalDetalleScreenState
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF2C3E50),
+                                    color: Color(0xFF041A54),
                                   ),
                                 ),
                               ],
@@ -441,7 +441,7 @@ class _AdminProfesionalDetalleScreenState
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF2C3E50),
+                      color: Color(0xFF041A54),
                     ),
                   ),
                   SizedBox(height: 12),
@@ -532,7 +532,7 @@ class _AdminProfesionalDetalleScreenState
                 value,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF2C3E50),
+                  color: Color(0xFF041A54),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -552,7 +552,7 @@ class _AdminProfesionalDetalleScreenState
             day,
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF2C3E50),
+              color: Color(0xFF041A54),
               fontWeight: FontWeight.w500,
             ),
           ),

@@ -60,12 +60,12 @@ class _AdminNotificacionesState extends State<AdminNotificaciones>
         title: const Text('Notificaciones del Admin'),
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF2C3E50),
+        foregroundColor: const Color(0xFF041A54),
         bottom: TabBar(
           controller: _tabController,
-          labelColor: const Color(0xFF3498DB),
+          labelColor: const Color(0xFF041A54),
           unselectedLabelColor: Colors.grey,
-          indicatorColor: const Color(0xFF3498DB),
+          indicatorColor: const Color(0xFF041A54),
           tabs: [
             Tab(
               child: Row(
@@ -162,7 +162,7 @@ class _AdminNotificacionesState extends State<AdminNotificaciones>
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: ListTile(
-              leading: const Icon(Icons.person_add, color: Color(0xFF3498DB)),
+              leading: const Icon(Icons.person_add, color: Color(0xFF041A54)),
               title: Text(
                 '${post['profesional_nombre']} ${post['profesional_apellido']}',
                 style: const TextStyle(

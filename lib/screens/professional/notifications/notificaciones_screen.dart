@@ -153,12 +153,12 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
         title: const Text('Notificaciones'),
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF2C3E50),
+        foregroundColor: const Color(0xFF041A54),
         actions: [
           IconButton(
             icon: Icon(
               _filterUnread ? Icons.filter_alt : Icons.filter_alt_outlined,
-              color: _filterUnread ? const Color(0xFF3498DB) : Colors.grey,
+              color: _filterUnread ? const Color(0xFF041A54) : Colors.grey,
             ),
             tooltip: 'Mostrar solo no leídas',
             onPressed: _toggleFilter,
@@ -168,7 +168,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
               onPressed: _markAllAsRead,
               child: const Text(
                 'Marcar todo',
-                style: TextStyle(color: Color(0xFF3498DB)),
+                style: TextStyle(color: Color(0xFF041A54)),
               ),
             ),
         ],
@@ -254,7 +254,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
                                               ? FontWeight.normal 
                                               : FontWeight.bold,
                                           fontSize: 16,
-                                          color: const Color(0xFF2C3E50),
+                                          color: const Color(0xFF041A54),
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -264,7 +264,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
                                           fontSize: 14,
                                           color: leida 
                                               ? Colors.grey.shade600 
-                                              : const Color(0xFF2C3E50),
+                                              : const Color(0xFF041A54),
                                         ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -298,7 +298,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
                                     width: 10,
                                     height: 10,
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFF3498DB),
+                                      color: Color(0xFF041A54),
                                       shape: BoxShape.circle,
                                     ),
                                   ),

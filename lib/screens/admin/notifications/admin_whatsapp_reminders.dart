@@ -94,7 +94,7 @@ class _AdminWhatsappRemindersState extends State<AdminWhatsappReminders> {
         title: const Text('Recordatorios por WhatsApp'),
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF2C3E50),
+        foregroundColor: const Color(0xFF041A54),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -150,7 +150,7 @@ class _AdminWhatsappRemindersState extends State<AdminWhatsappReminders> {
                               child: Row(
                                 children: [
                                   const Icon(Icons.person,
-                                      color: Color(0xFF3498DB)),
+                                      color: Color(0xFF041A54)),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
@@ -310,7 +310,7 @@ class _AdminWhatsappRemindersState extends State<AdminWhatsappReminders> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: isSent
                                         ? Colors.green
-                                        : const Color(0xFF3498DB),
+                                        : const Color(0xFF041A54),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 12,

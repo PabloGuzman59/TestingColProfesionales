@@ -158,14 +158,18 @@ class _AdminPagosScreenState extends State<AdminPagosScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.receipt, color: Color(0xFF4A90E2), size: 24),
+                            Icon(Icons.receipt, color: Color(0xFF041A54), size: 24),
                             SizedBox(width: 12),
-                            Text(
-                              'Defensas Completadas - Pagos Pendientes',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF2C3E50),
+                            Expanded(
+                              child: Text(
+                                'Defensas Completadas - Pagos Pendientes',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF041A54),
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
                               ),
                             ),
                           ],
@@ -213,7 +217,7 @@ class _AdminPagosScreenState extends State<AdminPagosScreen> {
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF2C3E50),
+                                            color: Color(0xFF041A54),
                                           ),
                                         ),
                                         SizedBox(height: 4),
@@ -259,7 +263,7 @@ class _AdminPagosScreenState extends State<AdminPagosScreen> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF2C3E50),
+                                      color: Color(0xFF041A54),
                                     ),
                                   ),
                                 ],

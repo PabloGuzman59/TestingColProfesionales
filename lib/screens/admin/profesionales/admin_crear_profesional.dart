@@ -90,13 +90,13 @@ class _AdminCrearProfesionalScreenState
       appBar: AppBar(
         title: Text(
           'Crear Profesional',
-          style: TextStyle(color: Color(0xFF2C3E50), fontWeight: FontWeight.w600, fontSize: 18),
+          style: TextStyle(color: Color(0xFF041A54), fontWeight: FontWeight.w600, fontSize: 18),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        foregroundColor: Color(0xFF2C3E50),
+        foregroundColor: Color(0xFF041A54),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF2C3E50)),
+          icon: Icon(Icons.arrow_back, color: Color(0xFF041A54)),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -121,7 +121,7 @@ class _AdminCrearProfesionalScreenState
                       'Nombre*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -160,7 +160,7 @@ class _AdminCrearProfesionalScreenState
                       'Apellido*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -199,7 +199,7 @@ class _AdminCrearProfesionalScreenState
                       'Correo Electrónico*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -239,7 +239,7 @@ class _AdminCrearProfesionalScreenState
                       'Teléfono*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -279,7 +279,7 @@ class _AdminCrearProfesionalScreenState
                       'Especialidad*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -318,7 +318,7 @@ class _AdminCrearProfesionalScreenState
                       'Código de Registro*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -357,7 +357,7 @@ class _AdminCrearProfesionalScreenState
                       'Contraseña*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),

@@ -172,7 +172,7 @@ class _AdminSubirComprobanteScreenState
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 16),
@@ -193,7 +193,7 @@ class _AdminSubirComprobanteScreenState
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF2C3E50),
+                                  color: Color(0xFF041A54),
                                 ),
                               ),
                               Text(
@@ -253,7 +253,7 @@ class _AdminSubirComprobanteScreenState
                       'Monto Pagado (Bs.)*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -293,7 +293,7 @@ class _AdminSubirComprobanteScreenState
                       'Comprobante de Pago*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF2C3E50),
+                        color: Color(0xFF041A54),
                       ),
                     ),
                     SizedBox(height: 16),
@@ -320,7 +320,7 @@ class _AdminSubirComprobanteScreenState
                                   ? 'Archivo seleccionado'
                                   : 'Selecciona o arrastra un archivo',
                               style: TextStyle(
-                                color: Color(0xFF2C3E50),
+                                color: Color(0xFF041A54),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -358,7 +358,7 @@ class _AdminSubirComprobanteScreenState
                                 selectedFileName ?? selectedFilePath!.split('/').last,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF2C3E50),
+                                  color: Color(0xFF041A54),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
