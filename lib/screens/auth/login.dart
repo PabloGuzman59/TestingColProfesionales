@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/api_service.dart';
+import '../../services/auth_service.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -55,14 +56,14 @@ class _LoginState extends State<Login> {
 
         print('[v0] User role: $userRole, User ID: $userId, esPrivilegido: $esPrivilegido');
 
-        // Guardar sesión en shared preferences
+        // Guardar sesión usando AuthService
         try {
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setString('user_token', token ?? '');
-          await prefs.setInt('user_id', userId ?? 0);
-          await prefs.setString('user_role', userRole);
-          await prefs.setString('user_email', _emailController.text.trim());
-          print('[v0] Sesión guardada en preferences');
+          await AuthService.saveSession(
+            token: token ?? '',
+            userId: userId ?? 0,
+            role: userRole,
+            email: _emailController.text.trim(),
+          );
         } catch (e) {
           print('[v0] Error al guardar sesión: $e');
         }

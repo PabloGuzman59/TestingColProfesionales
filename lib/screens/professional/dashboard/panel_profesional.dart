@@ -118,13 +118,9 @@ class _PanelProfesionalState extends State<PanelProfesional> {
                 shape: BoxShape.circle,
                 color: const Color(0xFF041A54).withOpacity(0.1),
               ),
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/images/Logo.png',
-                  fit: BoxFit.cover,
-                  width: 40,
-                  height: 40,
-                ),
+              child: const Icon(
+                Icons.person,
+                color: Color(0xFF041A54),
               ),
             ),
             const SizedBox(width: 12),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'login.dart';
 
@@ -36,9 +37,44 @@ class _SplashScreenState extends State<SplashScreen>
 
     Timer(const Duration(milliseconds: 2500), () {
       if (mounted) {
-        Navigator.of(context).pushReplacementNamed('/login');
+        _checkLoginStatus();
       }
     });
+  }
+
+  Future<void> _checkLoginStatus() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final userToken = prefs.getString('user_token');
+      final userRole = prefs.getString('user_role');
+      final userId = prefs.getInt('user_id');
+
+      if (!mounted) return;
+
+      print('[v0] Token encontrado: ${userToken != null}');
+      print('[v0] Rol: $userRole');
+      print('[v0] User ID: $userId');
+
+      // Si hay una sesión válida, redirigir según el rol
+      if (userToken != null && userToken.isNotEmpty && userId != null) {
+        if (userRole == 'admin' || userRole == 'direccion') {
+          Navigator.of(context).pushReplacementNamed('/admin_dashboard');
+        } else {
+          Navigator.of(context).pushReplacementNamed(
+            '/panel_profesional',
+            arguments: {'profesionalId': userId},
+          );
+        }
+      } else {
+        // Si no hay sesión, ir a login
+        Navigator.of(context).pushReplacementNamed('/login');
+      }
+    } catch (e) {
+      print('[v0] Error checking login status: $e');
+      if (mounted) {
+        Navigator.of(context).pushReplacementNamed('/login');
+      }
+    }
   }
 
   @override
