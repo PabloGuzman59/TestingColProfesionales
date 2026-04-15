@@ -197,7 +197,7 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                   child: ElevatedButton(
                     onPressed: _navigateToCreate,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF4A90E2),
+                      backgroundColor: Color(0xFF041A54),
                       padding: EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -267,7 +267,7 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                                 style: TextStyle(
                                                   fontSize: 16,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Color(0xFF041A54),
+                                                  color: Color(0xFF2C3E50),
                                                 ),
                                               ),
                                               SizedBox(height: 4),
@@ -289,7 +289,7 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                           decoration: BoxDecoration(
                                             color: defensa.estado == 'finalizado' 
                                               ? Color(0xFF2FC66F).withValues(alpha: 0.1)
-                                              : Color(0xFF4A90E2).withValues(alpha: 0.1),
+                                              : Color(0xFF041A54).withValues(alpha: 0.1),
                                             borderRadius: BorderRadius.circular(20),
                                           ),
                                           child: Text(
@@ -299,7 +299,7 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                               fontWeight: FontWeight.w600,
                                               color: defensa.estado == 'finalizado'
                                                 ? Color(0xFF2FC66F)
-                                                : Color(0xFF4A90E2),
+                                                : Color(0xFF041A54),
                                             ),
                                           ),
                                         ),
@@ -378,7 +378,7 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                       children: [
                                         IconButton(
                                           icon: Icon(Icons.visibility_outlined,
-                                              color: Color(0xFF4A90E2)),
+                                              color: Color(0xFF041A54)),
                                           onPressed: () => _navigateToPostulantes(defensa),
                                           tooltip: 'Ver Postulantes',
                                         ),
@@ -392,7 +392,7 @@ class _AdminDefensasScreenState extends State<AdminDefensasScreen> {
                                         if (defensa.estado != 'finalizado')
                                           IconButton(
                                             icon: Icon(Icons.edit_outlined,
-                                                color: Color(0xFF4A90E2)),
+                                                color: Color(0xFF041A54)),
                                             onPressed: () => _navigateToEdit(defensa),
                                             tooltip: 'Editar',
                                           ),

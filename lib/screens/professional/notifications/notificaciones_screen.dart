@@ -153,7 +153,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
         title: const Text('Notificaciones'),
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF041A54),
+        foregroundColor: const Color(0xFF2C3E50),
         actions: [
           IconButton(
             icon: Icon(
@@ -254,7 +254,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
                                               ? FontWeight.normal 
                                               : FontWeight.bold,
                                           fontSize: 16,
-                                          color: const Color(0xFF041A54),
+                                          color: const Color(0xFF2C3E50),
                                         ),
                                       ),
                                       const SizedBox(height: 4),
@@ -264,7 +264,7 @@ class _NotificacionesScreenState extends State<NotificacionesScreen> {
                                           fontSize: 14,
                                           color: leida 
                                               ? Colors.grey.shade600 
-                                              : const Color(0xFF041A54),
+                                              : const Color(0xFF2C3E50),
                                         ),
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,

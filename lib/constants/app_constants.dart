@@ -7,12 +7,12 @@ import 'package:flutter/material.dart';
 const String API_BASE_URL = 'http://10.0.2.2:3000/api';
 
 // Color Theme
-const Color COLOR_PRIMARY = Color(0xFF4A90E2); // Blue
+const Color COLOR_PRIMARY = Color(0xFF041A54); // Blue
 const Color COLOR_SECONDARY_ORANGE = Color(0xFFF5A623); // Orange
 const Color COLOR_SECONDARY_GREEN = Color(0xFF2FC66F); // Green
 const Color COLOR_BACKGROUND = Color(0xFFF5F6FA);
 const Color COLOR_SURFACE = Color(0xFFFFFFFF);
-const Color COLOR_TEXT_PRIMARY = Color(0xFF041A54);
+const Color COLOR_TEXT_PRIMARY = Color(0xFF2C3E50);
 const Color COLOR_TEXT_SECONDARY = Color(0xFF7F8C8D);
 const Color COLOR_BORDER = Color(0xFFE8EAED);
 const Color COLOR_ERROR = Color(0xFFE74C3C);

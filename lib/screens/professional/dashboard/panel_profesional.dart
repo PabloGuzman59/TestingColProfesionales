@@ -108,7 +108,7 @@ class _PanelProfesionalState extends State<PanelProfesional> {
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF041A54),
+        foregroundColor: const Color(0xFF2C3E50),
         title: Row(
           children: [
             Container(
@@ -118,9 +118,13 @@ class _PanelProfesionalState extends State<PanelProfesional> {
                 shape: BoxShape.circle,
                 color: const Color(0xFF041A54).withOpacity(0.1),
               ),
-              child: const Icon(
-                Icons.person,
-                color: Color(0xFF041A54),
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/images/Logo.png',
+                  fit: BoxFit.cover,
+                  width: 40,
+                  height: 40,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -181,7 +185,7 @@ class _PanelProfesionalState extends State<PanelProfesional> {
             },
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: Color(0xFF041A54)),
+            icon: const Icon(Icons.more_vert, color: Color(0xFF2C3E50)),
             onSelected: (value) {
               if (value == 'cambiar_contrasena') {
                 Navigator.of(context).push(
@@ -394,7 +398,7 @@ class _PanelProfesionalState extends State<PanelProfesional> {
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF041A54),
+                color: Color(0xFF2C3E50),
               ),
             ),
             const SizedBox(height: 6),
@@ -445,7 +449,7 @@ class _PanelProfesionalState extends State<PanelProfesional> {
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF041A54),
+            color: isSelected ? Colors.white : const Color(0xFF2C3E50),
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             fontSize: 14,
             letterSpacing: 0.2,

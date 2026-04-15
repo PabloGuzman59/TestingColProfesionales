@@ -98,8 +98,8 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF041A54),
-              Color(0xFF0A2B7E),
+              Color(0xFF2C3E50),
+              Color(0xFF34495E),
             ],
           ),
         ),
@@ -162,7 +162,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF041A54),
+                          color: Color(0xFF2C3E50),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -190,7 +190,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                                   color: Color(0xFFAEAEAE),
                                   fontSize: 14,
                                 ),
-                                prefixIcon: const Icon(Icons.person, color: Color(0xFF4A90E2)),
+                                prefixIcon: const Icon(Icons.person, color: Color(0xFF041A54)),
                                 filled: true,
                                 fillColor: Colors.white,
                                 border: OutlineInputBorder(
@@ -220,7 +220,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                                   color: Color(0xFFAEAEAE),
                                   fontSize: 14,
                                 ),
-                                prefixIcon: const Icon(Icons.person, color: Color(0xFF4A90E2)),
+                                prefixIcon: const Icon(Icons.person, color: Color(0xFF041A54)),
                                 filled: true,
                                 fillColor: Colors.white,
                                 border: OutlineInputBorder(
@@ -252,7 +252,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                             color: Color(0xFFAEAEAE),
                             fontSize: 14,
                           ),
-                          prefixIcon: const Icon(Icons.email, color: Color(0xFF4A90E2)),
+                          prefixIcon: const Icon(Icons.email, color: Color(0xFF041A54)),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -280,7 +280,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                             color: Color(0xFFAEAEAE),
                             fontSize: 14,
                           ),
-                          prefixIcon: const Icon(Icons.phone, color: Color(0xFF4A90E2)),
+                          prefixIcon: const Icon(Icons.phone, color: Color(0xFF041A54)),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -306,7 +306,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                             color: Color(0xFFAEAEAE),
                             fontSize: 14,
                           ),
-                          prefixIcon: const Icon(Icons.work, color: Color(0xFF4A90E2)),
+                          prefixIcon: const Icon(Icons.work, color: Color(0xFF041A54)),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -332,7 +332,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                             color: Color(0xFFAEAEAE),
                             fontSize: 14,
                           ),
-                          prefixIcon: const Icon(Icons.card_membership, color: Color(0xFF4A90E2)),
+                          prefixIcon: const Icon(Icons.card_membership, color: Color(0xFF041A54)),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -362,13 +362,13 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                             color: Color(0xFFAEAEAE),
                             fontSize: 14,
                           ),
-                          prefixIcon: const Icon(Icons.lock, color: Color(0xFF4A90E2)),
+                          prefixIcon: const Icon(Icons.lock, color: Color(0xFF041A54)),
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: Color(0xFF4A90E2),
+                              color: Color(0xFF041A54),
                             ),
                             onPressed: () {
                               setState(
@@ -404,13 +404,13 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                             color: Color(0xFFAEAEAE),
                             fontSize: 14,
                           ),
-                          prefixIcon: const Icon(Icons.lock, color: Color(0xFF4A90E2)),
+                          prefixIcon: const Icon(Icons.lock, color: Color(0xFF041A54)),
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscureConfirmPassword
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: Color(0xFF4A90E2),
+                              color: Color(0xFF041A54),
                             ),
                             onPressed: () {
                               setState(() => _obscureConfirmPassword =
@@ -471,7 +471,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                         child: ElevatedButton(
                           onPressed: _isLoading ? null : _register,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF041A54),
+                            backgroundColor: const Color(0xFF3498DB),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -521,7 +521,7 @@ class _RegisterProfesionalState extends State<RegisterProfesional> {
                             child: const Text(
                               'Inicia sesión',
                               style: TextStyle(
-                                color: Color(0xFF041A54),
+                                color: Color(0xFF3498DB),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),

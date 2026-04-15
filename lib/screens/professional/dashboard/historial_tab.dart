@@ -146,7 +146,7 @@ class _HistorialTabState extends State<HistorialTab> {
             ElevatedButton(
               onPressed: () => Navigator.pop(context, true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4A90E2),
+                backgroundColor: const Color(0xFF041A54),
               ),
               child: const Text('Subir'),
             ),
@@ -439,7 +439,7 @@ class _HistorialTabState extends State<HistorialTab> {
                           child: ElevatedButton(
                             onPressed: isUploading ? null : () => _subirConstancia(defensa),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF4A90E2),
+                              backgroundColor: const Color(0xFF041A54),
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
@@ -490,27 +490,27 @@ class _HistorialTabState extends State<HistorialTab> {
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF4A90E2).withOpacity(0.1),
+                            color: const Color(0xFF041A54).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFF4A90E2)),
+                            border: Border.all(color: const Color(0xFF041A54)),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.receipt, color: Color(0xFF4A90E2), size: 18),
+                              const Icon(Icons.receipt, color: Color(0xFF041A54), size: 18),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'Ver Comprobante de Pago',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF4A90E2),
+                                    color: Color(0xFF041A54),
                                     fontWeight: FontWeight.w600,
                                     decoration: TextDecoration.underline,
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              const Icon(Icons.visibility, color: Color(0xFF4A90E2), size: 16),
+                              const Icon(Icons.visibility, color: Color(0xFF041A54), size: 16),
                             ],
                           ),
                         ),
@@ -581,20 +581,20 @@ class _HistorialTabState extends State<HistorialTab> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4A90E2).withOpacity(0.1),
+                  color: const Color(0xFF041A54).withOpacity(0.1),
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(12),
                     topRight: Radius.circular(12),
                   ),
                   border: Border(
-                    bottom: BorderSide(color: const Color(0xFF4A90E2), width: 2),
+                    bottom: BorderSide(color: const Color(0xFF041A54), width: 2),
                   ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       esImagen ? Icons.image : Icons.picture_as_pdf,
-                      color: const Color(0xFF4A90E2),
+                      color: const Color(0xFF041A54),
                       size: 24,
                     ),
                     const SizedBox(width: 12),
@@ -604,7 +604,7 @@ class _HistorialTabState extends State<HistorialTab> {
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF4A90E2),
+                          color: Color(0xFF041A54),
                         ),
                       ),
                     ),
@@ -720,7 +720,7 @@ class _HistorialTabState extends State<HistorialTab> {
                                     icon: const Icon(Icons.open_in_new),
                                     label: const Text('Abrir PDF'),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF4A90E2),
+                                      backgroundColor: const Color(0xFF041A54),
                                     ),
                                   ),
                                 ],

@@ -268,7 +268,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                   ),
@@ -371,7 +371,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
       tipo = 'Word';
     } else {
       icono = Icons.insert_drive_file;
-      color = const Color(0xFF4A90E2);
+      color = const Color(0xFF041A54);
       tipo = 'Documento';
     }
 
@@ -477,7 +477,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF4A90E2)),
+        Icon(icon, size: 18, color: const Color(0xFF041A54)),
         const SizedBox(width: 12),
         SizedBox(
           width: 70,
@@ -496,7 +496,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
             value,
             style: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF041A54),
+              color: Color(0xFF2C3E50),
               fontWeight: FontWeight.w600,
             ),
             overflow: TextOverflow.ellipsis,

@@ -288,7 +288,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF041A54),
+                            color: Color(0xFF2C3E50),
                           ),
                         ),
                       ),
@@ -321,7 +321,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
                               defensa.tipoDocumento.isNotEmpty ? defensa.tipoDocumento : 'Tesis',
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF4A90E2),
+                                color: Color(0xFF041A54),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -370,7 +370,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
                 child: ElevatedButton(
                   onPressed: () => _postularme(defensa),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4A90E2),
+                    backgroundColor: const Color(0xFF041A54),
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
@@ -434,7 +434,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
   Widget _buildInfoRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF4A90E2)),
+        Icon(icon, size: 18, color: const Color(0xFF041A54)),
         const SizedBox(width: 12),
         Text(
           label,
@@ -450,7 +450,7 @@ class _DisponiblesTabState extends State<DisponiblesTab> {
             value,
             style: const TextStyle(
               fontSize: 13,
-              color: Color(0xFF041A54),
+              color: Color(0xFF2C3E50),
               fontWeight: FontWeight.w600,
             ),
             overflow: TextOverflow.ellipsis,

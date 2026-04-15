@@ -147,7 +147,7 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF041A54),
+        foregroundColor: const Color(0xFF2C3E50),
         title: Row(
           children: [
             Container(
@@ -199,7 +199,7 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
                     style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF041A54),
+                      color: Color(0xFF2C3E50),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -224,7 +224,7 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF041A54),
+                  color: Color(0xFF2C3E50),
                 ),
               ),
               const SizedBox(height: 10),
@@ -281,7 +281,7 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF041A54),
+                color: Color(0xFF2C3E50),
               ),
             ),
             const SizedBox(height: 10),
@@ -337,7 +337,7 @@ class _CambiarContrasenaScreenState extends State<CambiarContrasenaScreen> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF041A54),
+                color: Color(0xFF2C3E50),
               ),
             ),
             const SizedBox(height: 10),

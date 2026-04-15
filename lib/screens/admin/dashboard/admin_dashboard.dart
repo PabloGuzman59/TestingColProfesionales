@@ -59,7 +59,7 @@ class _AdminDashboardState extends State<AdminDashboard>
       appBar: AppBar(
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF041A54),
+        foregroundColor: const Color(0xFF2C3E50),
         title: Row(
           children: [
             Container(
@@ -68,10 +68,14 @@ class _AdminDashboardState extends State<AdminDashboard>
                 color: const Color(0xFF041A54).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
-                Icons.admin_panel_settings,
-                color: Color(0xFF041A54),
-                size: 24,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.asset(
+                  'assets/images/logo.png', // ruta de tu imagen
+                  width: 24,
+                  height: 24,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -80,7 +84,7 @@ class _AdminDashboardState extends State<AdminDashboard>
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF041A54),
+                color: Color(0xFF2C3E50),
               ),
             ),
           ],
@@ -119,7 +123,7 @@ class _AdminDashboardState extends State<AdminDashboard>
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
-                                color: Color(0xFF041A54),
+                                color: Color(0xFF2C3E50),
                               ),
                             ),
                           ],
@@ -172,7 +176,7 @@ class _AdminDashboardState extends State<AdminDashboard>
             },
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, color: Color(0xFF041A54)),
+            icon: const Icon(Icons.more_vert, color: Color(0xFF2C3E50)),
             onSelected: (value) {
               if (value == 'logout') {
                 showDialog(
@@ -375,7 +379,7 @@ class _AdminDashboardState extends State<AdminDashboard>
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF041A54),
+                color: Color(0xFF2C3E50),
               ),
             ),
             const SizedBox(height: 8),

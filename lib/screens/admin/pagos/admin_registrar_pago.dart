@@ -155,7 +155,7 @@ class _AdminRegistrarPagoScreenState extends State<AdminRegistrarPagoScreen> {
       appBar: AppBar(
         title: Text('Registrar Pago'),
         backgroundColor: Colors.white,
-        foregroundColor: Color(0xFF041A54),
+        foregroundColor: Color(0xFF2C3E50),
         elevation: 0,
       ),
       body: FutureBuilder<bool>(
@@ -341,7 +341,7 @@ class _AdminRegistrarPagoScreenState extends State<AdminRegistrarPagoScreen> {
                           icon: Icon(Icons.folder_open),
                           label: Text('Seleccionar Archivo'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xFF4A90E2),
+                            backgroundColor: Color(0xFF041A54),
                           ),
                         ),
                       ],

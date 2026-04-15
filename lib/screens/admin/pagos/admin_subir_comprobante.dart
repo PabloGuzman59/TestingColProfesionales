@@ -143,7 +143,7 @@ class _AdminSubirComprobanteScreenState
           'Subir Comprobante de Pago',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         ),
-        backgroundColor: Color(0xFF4A90E2),
+        backgroundColor: Color(0xFF041A54),
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
@@ -172,7 +172,7 @@ class _AdminSubirComprobanteScreenState
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 16),
@@ -180,7 +180,7 @@ class _AdminSubirComprobanteScreenState
                       children: [
                         CircleAvatar(
                           radius: 24,
-                          backgroundColor: Color(0xFF4A90E2),
+                          backgroundColor: Color(0xFF041A54),
                           child: Icon(Icons.person, color: Colors.white),
                         ),
                         SizedBox(width: 12),
@@ -193,7 +193,7 @@ class _AdminSubirComprobanteScreenState
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF041A54),
+                                  color: Color(0xFF2C3E50),
                                 ),
                               ),
                               Text(
@@ -253,7 +253,7 @@ class _AdminSubirComprobanteScreenState
                       'Monto Pagado (Bs.)*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -293,7 +293,7 @@ class _AdminSubirComprobanteScreenState
                       'Comprobante de Pago*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 16),
@@ -301,7 +301,7 @@ class _AdminSubirComprobanteScreenState
                       borderType: BorderType.rect,
                       radius: Radius.circular(8),
                       dashPattern: [6, 3],
-                      color: Color(0xFF4A90E2),
+                      color: Color(0xFF041A54),
                       child: Container(
                         width: double.infinity,
                         padding: EdgeInsets.symmetric(vertical: 32),
@@ -312,7 +312,7 @@ class _AdminSubirComprobanteScreenState
                                   ? Icons.check_circle
                                   : Icons.cloud_upload,
                               size: 48,
-                              color: Color(0xFF4A90E2),
+                              color: Color(0xFF041A54),
                             ),
                             SizedBox(height: 12),
                             Text(
@@ -320,7 +320,7 @@ class _AdminSubirComprobanteScreenState
                                   ? 'Archivo seleccionado'
                                   : 'Selecciona o arrastra un archivo',
                               style: TextStyle(
-                                color: Color(0xFF041A54),
+                                color: Color(0xFF2C3E50),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -338,7 +338,7 @@ class _AdminSubirComprobanteScreenState
                               icon: Icon(Icons.attach_file),
                               label: Text('Seleccionar Archivo'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Color(0xFF4A90E2),
+                                backgroundColor: Color(0xFF041A54),
                               ),
                             ),
                           ],
@@ -351,14 +351,14 @@ class _AdminSubirComprobanteScreenState
                         child: Row(
                           children: [
                             Icon(Icons.insert_drive_file,
-                                color: Color(0xFF4A90E2)),
+                                color: Color(0xFF041A54)),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 selectedFileName ?? selectedFilePath!.split('/').last,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF041A54),
+                                  color: Color(0xFF2C3E50),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -396,12 +396,12 @@ class _AdminSubirComprobanteScreenState
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      side: BorderSide(color: Color(0xFF4A90E2)),
+                      side: BorderSide(color: Color(0xFF041A54)),
                     ),
                     child: Text(
                       'Cancelar',
                       style: TextStyle(
-                        color: Color(0xFF4A90E2),
+                        color: Color(0xFF041A54),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -414,7 +414,7 @@ class _AdminSubirComprobanteScreenState
                     icon: Icon(Icons.upload),
                     label: Text('Subir Comprobante'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF4A90E2),
+                      backgroundColor: Color(0xFF041A54),
                       padding: EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),

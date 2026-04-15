@@ -379,7 +379,7 @@ class _LoginState extends State<Login> {
                               child: const Text(
                                 'Regístrate aquí',
                                 style: TextStyle(
-                                  color: Color(0xFF041A54),
+                                  color: Color(0xFF3498DB),
                                   fontWeight: FontWeight.w600,
                                   fontSize: 14,
                                 ),

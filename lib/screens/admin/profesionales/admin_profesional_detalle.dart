@@ -112,7 +112,7 @@ class _AdminProfesionalDetalleScreenState
       appBar: AppBar(
         title: Text(
           'Perfil Profesional',
-          style: TextStyle(color: Color(0xFF041A54), fontWeight: FontWeight.w600),
+          style: TextStyle(color: Color(0xFF2C3E50), fontWeight: FontWeight.w600),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
@@ -162,7 +162,7 @@ class _AdminProfesionalDetalleScreenState
                     // Avatar with initials
                     CircleAvatar(
                       radius: 45,
-                      backgroundColor: Color(0xFF4A90E2),
+                      backgroundColor: Color(0xFF041A54),
                       child: Text(
                         '${widget.profesional.nombre[0]}${widget.profesional.apellido[0]}',
                         style: TextStyle(
@@ -179,7 +179,7 @@ class _AdminProfesionalDetalleScreenState
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -270,7 +270,7 @@ class _AdminProfesionalDetalleScreenState
                                     SnackBar(content: Text('Profesional aceptado')),
                                   );
                                 },
-                                style: ElevatedButton.styleFrom(backgroundColor: Color(0xFF4A90E2)),
+                                style: ElevatedButton.styleFrom(backgroundColor: Color(0xFF041A54)),
                                 child: Text('Aceptar', style: TextStyle(color: Colors.white)),
                               ),
                             ],
@@ -279,7 +279,7 @@ class _AdminProfesionalDetalleScreenState
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF4A90E2),
+                      backgroundColor: Color(0xFF041A54),
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -367,7 +367,7 @@ class _AdminProfesionalDetalleScreenState
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF041A54),
+                                    color: Color(0xFF2C3E50),
                                   ),
                                 ),
                               ],
@@ -414,7 +414,7 @@ class _AdminProfesionalDetalleScreenState
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF041A54),
+                                    color: Color(0xFF2C3E50),
                                   ),
                                 ),
                               ],
@@ -441,7 +441,7 @@ class _AdminProfesionalDetalleScreenState
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF041A54),
+                      color: Color(0xFF2C3E50),
                     ),
                   ),
                   SizedBox(height: 12),
@@ -532,7 +532,7 @@ class _AdminProfesionalDetalleScreenState
                 value,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF041A54),
+                  color: Color(0xFF2C3E50),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -552,7 +552,7 @@ class _AdminProfesionalDetalleScreenState
             day,
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF041A54),
+              color: Color(0xFF2C3E50),
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -561,7 +561,7 @@ class _AdminProfesionalDetalleScreenState
             time,
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF4A90E2),
+              color: Color(0xFF041A54),
               fontWeight: FontWeight.w500,
             ),
           ),

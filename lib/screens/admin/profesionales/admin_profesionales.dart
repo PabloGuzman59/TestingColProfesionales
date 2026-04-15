@@ -155,7 +155,7 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
                   child: ElevatedButton(
                     onPressed: _navigateToCreate,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF4A90E2),
+                      backgroundColor: Color(0xFF041A54),
                       padding: EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -260,7 +260,7 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
                                     children: [
                                       CircleAvatar(
                                         radius: 28,
-                                        backgroundColor: Color(0xFF4A90E2),
+                                        backgroundColor: Color(0xFF041A54),
                                         child: Icon(Icons.person,
                                             color: Colors.white, size: 28),
                                       ),
@@ -274,7 +274,7 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
                                               style: TextStyle(
                                                 fontSize: 17,
                                                 fontWeight: FontWeight.w700,
-                                                color: Color(0xFF041A54),
+                                                color: Color(0xFF2C3E50),
                                               ),
                                             ),
                                             SizedBox(height: 6),
@@ -367,7 +367,7 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
                                     children: [
                                       IconButton(
                                         icon: Icon(Icons.visibility_outlined,
-                                            color: Color(0xFF4A90E2)),
+                                            color: Color(0xFF041A54)),
                                         onPressed: () =>
                                             _navigateToDetail(profesional),
                                         tooltip: 'Ver Perfil',
@@ -499,10 +499,10 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? Color(0xFF4A90E2) : Colors.white,
+          color: isActive ? Color(0xFF041A54) : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isActive ? Color(0xFF4A90E2) : Colors.grey.withValues(alpha: 0.3),
+            color: isActive ? Color(0xFF041A54) : Colors.grey.withValues(alpha: 0.3),
           ),
         ),
         child: Text(

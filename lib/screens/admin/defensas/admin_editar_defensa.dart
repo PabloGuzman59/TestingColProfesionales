@@ -443,7 +443,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
                         children: [
                           Icon(
                             documentoAcademico != null ? Icons.check_circle : Icons.cloud_upload_outlined,
-                            color: documentoAcademico != null ? const Color(0xFF2FC66F) : const Color(0xFF4A90E2),
+                            color: documentoAcademico != null ? const Color(0xFF2FC66F) : const Color(0xFF041A54),
                             size: 28,
                           ),
                           const SizedBox(width: 12),
@@ -454,7 +454,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
                                 Text(
                                   nombreDocumento ?? 'Haz clic para seleccionar archivo',
                                   style: TextStyle(
-                                    color: nombreDocumento != null ? const Color(0xFF2FC66F) : const Color(0xFF041A54),
+                                    color: nombreDocumento != null ? const Color(0xFF2FC66F) : const Color(0xFF2C3E50),
                                     fontWeight: FontWeight.w500,
                                   ),
                                   overflow: TextOverflow.ellipsis,
@@ -509,7 +509,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
                   child: ElevatedButton(
                     onPressed: isLoading ? null : _saveDefensa,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4A90E2),
+                      backgroundColor: const Color(0xFF041A54),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: isLoading

@@ -140,7 +140,7 @@ class _HistorialDefensasTabState extends State<HistorialDefensasTab> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF041A54),
+                          color: Color(0xFF2C3E50),
                         ),
                       ),
                       SizedBox(height: 4),
@@ -228,7 +228,7 @@ class _HistorialDefensasTabState extends State<HistorialDefensasTab> {
                   icon: Icon(Icons.camera_alt),
                   label: Text('Subir Constancia de Asistencia'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF4A90E2),
+                    backgroundColor: Color(0xFF041A54),
                     foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(

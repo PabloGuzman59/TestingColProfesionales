@@ -90,13 +90,13 @@ class _AdminCrearProfesionalScreenState
       appBar: AppBar(
         title: Text(
           'Crear Profesional',
-          style: TextStyle(color: Color(0xFF041A54), fontWeight: FontWeight.w600, fontSize: 18),
+          style: TextStyle(color: Color(0xFF2C3E50), fontWeight: FontWeight.w600, fontSize: 18),
         ),
         backgroundColor: Colors.white,
         elevation: 0,
-        foregroundColor: Color(0xFF041A54),
+        foregroundColor: Color(0xFF2C3E50),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF041A54)),
+          icon: Icon(Icons.arrow_back, color: Color(0xFF2C3E50)),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -121,7 +121,7 @@ class _AdminCrearProfesionalScreenState
                       'Nombre*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -160,7 +160,7 @@ class _AdminCrearProfesionalScreenState
                       'Apellido*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -199,7 +199,7 @@ class _AdminCrearProfesionalScreenState
                       'Correo Electrónico*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -239,7 +239,7 @@ class _AdminCrearProfesionalScreenState
                       'Teléfono*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -279,7 +279,7 @@ class _AdminCrearProfesionalScreenState
                       'Especialidad*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -318,7 +318,7 @@ class _AdminCrearProfesionalScreenState
                       'Código de Registro*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -357,7 +357,7 @@ class _AdminCrearProfesionalScreenState
                       'Contraseña*',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF041A54),
+                        color: Color(0xFF2C3E50),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -392,12 +392,12 @@ class _AdminCrearProfesionalScreenState
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      side: BorderSide(color: Color(0xFF4A90E2)),
+                      side: BorderSide(color: Color(0xFF041A54)),
                     ),
                     child: Text(
                       'Cancelar',
                       style: TextStyle(
-                        color: Color(0xFF4A90E2),
+                        color: Color(0xFF041A54),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -408,7 +408,7 @@ class _AdminCrearProfesionalScreenState
                   child: ElevatedButton(
                     onPressed: isLoading ? null : _createProfesional,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF4A90E2),
+                      backgroundColor: Color(0xFF041A54),
                       padding: EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),

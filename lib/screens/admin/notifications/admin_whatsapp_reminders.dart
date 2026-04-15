@@ -94,7 +94,7 @@ class _AdminWhatsappRemindersState extends State<AdminWhatsappReminders> {
         title: const Text('Recordatorios por WhatsApp'),
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF041A54),
+        foregroundColor: const Color(0xFF2C3E50),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

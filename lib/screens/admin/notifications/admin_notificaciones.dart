@@ -60,7 +60,7 @@ class _AdminNotificacionesState extends State<AdminNotificaciones>
         title: const Text('Notificaciones del Admin'),
         elevation: 0,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF041A54),
+        foregroundColor: const Color(0xFF2C3E50),
         bottom: TabBar(
           controller: _tabController,
           labelColor: const Color(0xFF041A54),

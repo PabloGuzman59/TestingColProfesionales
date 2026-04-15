@@ -52,7 +52,7 @@ class _RecuperarContrasenaScreenState extends State<RecuperarContrasenaScreen> {
       appBar: AppBar(
         title: const Text('Recuperar Contraseña'),
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF041A54),
+        foregroundColor: const Color(0xFF2C3E50),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -89,7 +89,7 @@ class _RecuperarContrasenaScreenState extends State<RecuperarContrasenaScreen> {
               child: ElevatedButton(
                 onPressed: isLoading ? null : _recuperarContrasena,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4A90E2),
+                  backgroundColor: const Color(0xFF041A54),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                 ),

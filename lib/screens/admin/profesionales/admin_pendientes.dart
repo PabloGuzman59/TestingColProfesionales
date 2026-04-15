@@ -220,7 +220,7 @@ class _AdminPendientesState extends State<AdminPendientes> {
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF4A90E2),
+                              color: const Color(0xFF041A54),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(

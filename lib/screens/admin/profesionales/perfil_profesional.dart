@@ -116,7 +116,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                     children: [
                       CircleAvatar(
                         radius: 35,
-                        backgroundColor: Color(0xFF4A90E2),
+                        backgroundColor: Color(0xFF041A54),
                         child: Text(
                           nombre.isNotEmpty ? nombre[0].toUpperCase() : 'P',
                           style: TextStyle(
@@ -136,7 +136,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF041A54),
+                                color: Color(0xFF2C3E50),
                               ),
                             ),
                             SizedBox(height: 4),
@@ -152,7 +152,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                               padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
                                 color: estado.toLowerCase() == 'aprobado'
-                                    ? Color(0xFF4A90E2).withOpacity(0.1)
+                                    ? Color(0xFF041A54).withOpacity(0.1)
                                     : Color(0xFFFFA500).withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -162,7 +162,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   color: estado.toLowerCase() == 'aprobado'
-                                      ? Color(0xFF4A90E2)
+                                      ? Color(0xFF041A54)
                                       : Color(0xFFFFA500),
                                 ),
                               ),
@@ -189,7 +189,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF041A54),
+                            color: Color(0xFF2C3E50),
                           ),
                         ),
                         SizedBox(height: 12),
@@ -297,7 +297,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF041A54),
+                      color: Color(0xFF2C3E50),
                     ),
                   ),
                   SizedBox(height: 12),
@@ -339,14 +339,14 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                     Icon(
                                       Icons.access_time,
                                       size: 18,
-                                      color: Color(0xFF4A90E2),
+                                      color: Color(0xFF041A54),
                                     ),
                                     SizedBox(width: 12),
                                     Text(
                                       '$dia  $horaInicio - $horaFin',
                                       style: TextStyle(
                                         fontSize: 13,
-                                        color: Color(0xFF041A54),
+                                        color: Color(0xFF2C3E50),
                                         fontWeight: FontWeight.w500,
                                       ),
                                     ),
@@ -372,7 +372,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF041A54),
+                      color: Color(0xFF2C3E50),
                     ),
                   ),
                   SizedBox(height: 12),
@@ -424,7 +424,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF041A54),
+                                            color: Color(0xFF2C3E50),
                                           ),
                                         ),
                                         SizedBox(height: 4),
@@ -468,7 +468,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                   'Monto: Bs. ${monto.toStringAsFixed(2)}',
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Color(0xFF041A54),
+                                    color: Color(0xFF2C3E50),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -535,10 +535,10 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                             vertical: 6,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: Color(0xFF4A90E2).withOpacity(0.1),
+                                            color: Color(0xFF041A54).withOpacity(0.1),
                                             borderRadius: BorderRadius.circular(8),
                                             border: Border.all(
-                                              color: Color(0xFF4A90E2).withOpacity(0.3),
+                                              color: Color(0xFF041A54).withOpacity(0.3),
                                             ),
                                           ),
                                           child: Row(
@@ -546,7 +546,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                               Icon(
                                                 Icons.receipt,
                                                 size: 14,
-                                                color: Color(0xFF4A90E2),
+                                                color: Color(0xFF041A54),
                                               ),
                                               SizedBox(width: 6),
                                               Text(
@@ -554,7 +554,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                                 style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Color(0xFF4A90E2),
+                                                  color: Color(0xFF041A54),
                                                 ),
                                               ),
                                             ],
@@ -594,7 +594,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
             value,
             style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF041A54),
+              color: Color(0xFF2C3E50),
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -645,14 +645,14 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                 decoration: BoxDecoration(
                   color: isConstancia
                       ? Color(0xFF2FC66F).withOpacity(0.1)
-                      : Color(0xFF4A90E2).withOpacity(0.1),
+                      : Color(0xFF041A54).withOpacity(0.1),
                   borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(12),
                     topRight: Radius.circular(12),
                   ),
                   border: Border(
                     bottom: BorderSide(
-                      color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                      color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF041A54),
                       width: 2,
                     ),
                   ),
@@ -661,7 +661,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                   children: [
                     Icon(
                       isConstancia ? Icons.check_circle : Icons.receipt,
-                      color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                      color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF041A54),
                       size: 24,
                     ),
                     SizedBox(width: 12),
@@ -671,7 +671,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF4A90E2),
+                          color: isConstancia ? Color(0xFF2FC66F) : Color(0xFF041A54),
                         ),
                       ),
                     ),
@@ -785,7 +785,7 @@ class _PerfilProfesionalState extends State<PerfilProfesional> {
                                     label: Text('Abrir PDF'),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor:
-                                          Color(0xFF4A90E2),
+                                          Color(0xFF041A54),
                                     ),
                                   ),
                                 ],

@@ -342,7 +342,7 @@ class _AdminCrearDefensaScreenState extends State<AdminCrearDefensaScreen> {
                                 : Icons.cloud_upload_outlined,
                             color: documentoAcademico != null
                                 ? const Color(0xFF2FC66F)
-                                : const Color(0xFF4A90E2),
+                                : const Color(0xFF041A54),
                             size: 28,
                           ),
                           const SizedBox(width: 12),
@@ -355,7 +355,7 @@ class _AdminCrearDefensaScreenState extends State<AdminCrearDefensaScreen> {
                                   style: TextStyle(
                                     color: nombreDocumento != null
                                         ? const Color(0xFF2FC66F)
-                                        : const Color(0xFF041A54),
+                                        : const Color(0xFF2C3E50),
                                     fontWeight: FontWeight.w500,
                                   ),
                                   overflow: TextOverflow.ellipsis,
@@ -418,7 +418,7 @@ class _AdminCrearDefensaScreenState extends State<AdminCrearDefensaScreen> {
                   child: ElevatedButton(
                     onPressed: isLoading ? null : _createDefensa,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4A90E2),
+                      backgroundColor: const Color(0xFF041A54),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: isLoading
@@ -461,7 +461,7 @@ class _AdminCrearDefensaScreenState extends State<AdminCrearDefensaScreen> {
                   title,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF041A54),
+                    color: Color(0xFF2C3E50),
                   ),
                 ),
                 const SizedBox(height: 8),
