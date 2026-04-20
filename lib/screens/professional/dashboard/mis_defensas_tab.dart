@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:android_intent_plus/android_intent.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 import '../../../services/api_service.dart';
 import '../../../models/postulacion_model.dart';
@@ -89,39 +90,21 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
     return 3;
   }
 
-  Future<void> _abrirDocumento(String ruta) async {
+  Future<void> _abrirDocumento(String filename) async {
     try {
-      final file = File(ruta);
-      
-      if (!await file.exists()) {
-        _mostrarError('El archivo no existe en la ruta especificada');
+      if (filename == null || filename.isEmpty) {
+        _mostrarError('El documento no está disponible');
         return;
       }
 
-      // Obtener el tipo MIME según la extensión
-      String mimeType = _getMimeType(ruta);
+      // Construir la URL del servidor (descarga el archivo del servidor)
+      final url = 'https://backen-colegio-profesionales.onrender.com/uploads/documentos/$filename';
       
-      // Para Android, usar android_intent_plus con FileProvider
-      if (Platform.isAndroid) {
-        // Obtener la autoridad del paquete
-        final packageName = 'com.example.colegio_profesionales'; // Reemplaza con tu package name real
-        
-        // Crear el Intent para abrir el archivo
-        final intent = AndroidIntent(
-          action: 'action_view',
-          type: mimeType,
-          data: ruta,
-          arguments: {
-            'android.intent.extra.STREAM': ruta,
-            'android.intent.extra.ALLOW_MULTIPLE': false,
-          },
-          package: 'android.intent.category.APP_DEFAULT', // Esto permite que el sistema elija la app
-        );
-        
-        await intent.launch();
+      // Verificar si la URL puede ser abierta (usando url_launcher)
+      if (await canLaunch(url)) {
+        await launch(url, forceSafariVC: false, forceWebView: false);
       } else {
-        // En iOS, usarías otro método (pero por ahora solo Android)
-        _mostrarError('Abrir archivos solo soportado en Android');
+        _mostrarError('No se puede abrir el archivo. Intenta descargar manualmente desde la URL:\n$url');
       }
     } catch (e) {
       _mostrarError('Error al abrir el documento: $e');
@@ -334,6 +317,18 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                 const SizedBox(height: 16),
                 _buildDocumentoRow(defensa.documentoAcademico!),
               ],
+
+              // Mostrar constancia de asistencia SOLO si está aceptado
+              if (esAceptado) ...[
+                const SizedBox(height: 16),
+                _buildConstanciaSection(postulacion),
+              ],
+
+              // Mostrar comprobante de pago SOLO si está aceptado
+              if (esAceptado && postulacion.comprobantePago != null && postulacion.comprobantePago!.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                _buildComprobanteRow(postulacion.comprobantePago!),
+              ],
             ],
           ),
         ),
@@ -504,6 +499,139 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
         ),
       ],
     );
+  }
+
+  Widget _buildConstanciaSection(Postulacion postulacion) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Constancia de Asistencia',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF2C3E50),
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (postulacion.constanciaAsistencia != null && postulacion.constanciaAsistencia!.isNotEmpty)
+          _buildDocumentoRow(postulacion.constanciaAsistencia!)
+        else
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F5F5),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFE0E0E0)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.upload_file, color: Color(0xFF041A54), size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Sube tu constancia de asistencia',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF2C3E50),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'PDF, DOC o DOCX',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF7F8C8D),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_circle, color: Color(0xFF041A54)),
+                  onPressed: () => _uploadConstancia(postulacion.id ?? 0),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildComprobanteRow(String comprobante) {
+    final String nombreArchivo = comprobante.split('/').last;
+    final bool esPDF = nombreArchivo.toLowerCase().endsWith('.pdf');
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Comprobante de Pago (Subido por Admin)',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF2C3E50),
+          ),
+        ),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: () => _abrirDocumento(comprobante),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2FC66F).withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFF2FC66F), width: 1.5),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  esPDF ? Icons.picture_as_pdf : Icons.insert_drive_file,
+                  color: esPDF ? Colors.red : Colors.blue,
+                  size: 20,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nombreArchivo,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF2FC66F),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      const Text(
+                        'Toca para ver',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Color(0xFF7F8C8D),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.check_circle, color: Color(0xFF2FC66F), size: 20),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _uploadConstancia(int postulacionId) async {
+    _mostrarError('Función de upload en desarrollo. Por favor contacta al administrador.');
+    // TODO: Implementar upload de constancia cuando el backend tenga el endpoint
   }
 
   Color _getStatusColor(String estado) {

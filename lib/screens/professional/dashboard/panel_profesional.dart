@@ -1,6 +1,7 @@
 // En panel_profesional.dart
 import 'package:flutter/material.dart';
 import '../../../services/api_service.dart';
+import '../../../services/auth_service.dart';
 import '../../../models/profesional_model.dart';
 import '../../auth/login.dart';
 import '../../auth/cambiar_contrasena.dart' as cambiar_mod;
@@ -204,11 +205,14 @@ class _PanelProfesionalState extends State<PanelProfesional> {
                         child: const Text('Cancelar'),
                       ),
                       TextButton(
-                        onPressed: () {
+                        onPressed: () async {
                           Navigator.of(context).pop();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(builder: (context) => const Login()),
-                          );
+                          await AuthService.logout();
+                          if (context.mounted) {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(builder: (context) => const Login()),
+                            );
+                          }
                         },
                         child: const Text('Cerrar Sesión',
                             style: TextStyle(color: Color(0xFFE74C3C))),

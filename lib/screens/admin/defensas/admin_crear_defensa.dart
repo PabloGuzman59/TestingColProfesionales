@@ -16,7 +16,7 @@ class _AdminCrearDefensaScreenState extends State<AdminCrearDefensaScreen> {
   final TextEditingController lugarController = TextEditingController();
   final TextEditingController universidadOtraController = TextEditingController();
   final TextEditingController montoController = TextEditingController();
-  final TextEditingController numeroProfsController = TextEditingController(text: '3');
+  final TextEditingController numeroProfsController = TextEditingController(text: '1');
 
   DateTime selectedDate = DateTime.now();
   TimeOfDay selectedTime = TimeOfDay.now();
@@ -154,7 +154,7 @@ class _AdminCrearDefensaScreenState extends State<AdminCrearDefensaScreen> {
         maxProfesionales: numeroProfsController.text.isNotEmpty
             ? int.parse(numeroProfsController.text)
             : 3,
-        documentoAcademico: documentoAcademico != null ? documentoAcademico!.path : null,
+        documentoAcademico: nombreDocumento ?? null,
       );
 
       await apiService.createDefensa(defensa);
@@ -391,11 +391,11 @@ class _AdminCrearDefensaScreenState extends State<AdminCrearDefensaScreen> {
 
             // Número de Profesionales
             _buildCard(
-              'Número de Profesionales',
+              'Número de profesionales (aceptados para la defensa)',
               TextField(
                 controller: numeroProfsController,
                 keyboardType: TextInputType.number,
-                decoration: _inputDecoration('Ej. 3'),
+                decoration: _inputDecoration('Ej. 1'),
               ),
             ),
 

@@ -349,11 +349,11 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
                                   SizedBox(height: 12),
                                   Row(
                                     children: [
-                                      Icon(Icons.calendar_today,
+                                      Icon(Icons.badge_outlined,
                                           size: 14, color: Color(0xFF7F8C8D)),
                                       SizedBox(width: 6),
                                       Text(
-                                        'Registro: 2024-03-01',
+                                        'Registro: ${profesional.codigoRegistro ?? "No asignado"}',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: Color(0xFF7F8C8D),

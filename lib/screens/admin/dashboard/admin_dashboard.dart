@@ -4,6 +4,7 @@ import '../profesionales/admin_profesionales.dart';
 import '../pagos/admin_pagos.dart';
 import '../../auth/login.dart';
 import '../../../services/api_service.dart';
+import '../../../services/auth_service.dart';
 import '../notifications/admin_notificaciones.dart' as admin_notif;
 import '../notifications/admin_whatsapp_reminders.dart' as admin_whatsapp;
 
@@ -187,11 +188,14 @@ class _AdminDashboardState extends State<AdminDashboard>
                         child: const Text('Cancelar'),
                       ),
                       TextButton(
-                        onPressed: () {
+                        onPressed: () async {
                           Navigator.of(context).pop();
-                          Navigator.of(context).pushReplacement(
-                            MaterialPageRoute(builder: (context) => Login()),
-                          );
+                          await AuthService.logout();
+                          if (context.mounted) {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(builder: (context) => Login()),
+                            );
+                          }
                         },
                         child: const Text('Cerrar Sesión',
                             style:

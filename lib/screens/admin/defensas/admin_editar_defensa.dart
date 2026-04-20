@@ -112,7 +112,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
       universidadOtraController = TextEditingController();
       lugarController = TextEditingController();
       montoController = TextEditingController();
-      numeroProfsController = TextEditingController(text: '3');
+      numeroProfsController = TextEditingController(text: '1');
 
       selectedDate = DateTime.now();
       fechaController = TextEditingController(text: '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}');
@@ -203,8 +203,8 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
       // Determinar el documentoAcademico a guardar
       String? documentoToSave;
       if (documentoAcademico != null) {
-        // Si se seleccionó un archivo nuevo, usa su ruta
-        documentoToSave = documentoAcademico!.path;
+        // Si se seleccionó un archivo nuevo, usa su nombre
+        documentoToSave = nombreDocumento;
       } else if (widget.defensa != null) {
         // Si es edición y no se cambió el documento, mantén el existente
         documentoToSave = widget.defensa!.documentoAcademico;
@@ -221,7 +221,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
           universidad: universidadFinal,
           universidadNombre: universidadFinal,
           monto: montoController.text.isNotEmpty ? double.parse(montoController.text) : 0.0,
-          maxProfesionales: numeroProfsController.text.isNotEmpty ? int.parse(numeroProfsController.text) : 3,
+          maxProfesionales: numeroProfsController.text.isNotEmpty ? int.parse(numeroProfsController.text) : 1,
           documentoAcademico: documentoToSave,
         );
 
@@ -237,7 +237,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
           universidad: universidadFinal,
           universidadNombre: universidadFinal,
           monto: montoController.text.isNotEmpty ? double.parse(montoController.text) : 0.0,
-          maxProfesionales: numeroProfsController.text.isNotEmpty ? int.parse(numeroProfsController.text) : 3,
+          maxProfesionales: numeroProfsController.text.isNotEmpty ? int.parse(numeroProfsController.text) : 1,
           documentoAcademico: documentoToSave,
         );
 
@@ -485,11 +485,11 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
             ),
 
             _buildCard(
-              'Número de Profesionales',
+              'Número de profesionales (aceptados para la defensa)',
               TextField(
                 controller: numeroProfsController,
                 keyboardType: TextInputType.number,
-                decoration: _inputDecoration('Ej. 3'),
+                decoration: _inputDecoration('Ej. 1'),
               ),
             ),
 
