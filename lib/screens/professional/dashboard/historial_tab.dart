@@ -645,16 +645,29 @@ class _HistorialTabState extends State<HistorialTab> {
                                     const Icon(Icons.error_outline,
                                         size: 48, color: Colors.red),
                                     const SizedBox(height: 12),
-                                    Text(
+                                    const Text(
                                       'No se pudo cargar la imagen',
                                       style: TextStyle(
                                         fontSize: 14,
                                         color: Colors.red,
+                                        fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
+                                    const Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 16),
+                                      child: Text(
+                                        'El archivo no existe en el servidor o hubo un problema de conexion.',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
                                     Text(
-                                      'URL: $fileUrl',
+                                      filePath.split('/').last,
                                       style: const TextStyle(
                                         fontSize: 10,
                                         color: Colors.grey,

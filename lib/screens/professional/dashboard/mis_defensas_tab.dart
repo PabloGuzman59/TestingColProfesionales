@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:android_intent_plus/android_intent.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:file_picker/file_picker.dart';
 import 'dart:io';
 import '../../../services/api_service.dart';
 import '../../../models/postulacion_model.dart';
@@ -23,6 +24,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
   List<Postulacion> _postulaciones = [];
   bool _isLoading = true;
   String? _errorMessage;
+  final Map<int, bool> _uploadingMap = {}; // Track upload status per postulacion
 
   @override
   void initState() {
@@ -502,6 +504,9 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
   }
 
   Widget _buildConstanciaSection(Postulacion postulacion) {
+    final postulacionId = postulacion.id ?? 0;
+    final isUploading = _uploadingMap[postulacionId] == true;
+    
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -526,15 +531,21 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.upload_file, color: Color(0xFF041A54), size: 20),
+                isUploading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.upload_file, color: Color(0xFF041A54), size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Sube tu constancia de asistencia',
-                        style: TextStyle(
+                      Text(
+                        isUploading ? 'Subiendo constancia...' : 'Sube tu constancia de asistencia',
+                        style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF2C3E50),
@@ -542,7 +553,7 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'PDF, DOC o DOCX',
+                        'PDF, JPG o PNG (máx 10MB)',
                         style: TextStyle(
                           fontSize: 11,
                           color: Color(0xFF7F8C8D),
@@ -551,9 +562,17 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
                     ],
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.add_circle, color: Color(0xFF041A54)),
-                  onPressed: () => _uploadConstancia(postulacion.id ?? 0),
+                ElevatedButton(
+                  onPressed: isUploading ? null : () => _uploadConstancia(postulacionId),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF041A54),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+                  ),
+                  child: Text(
+                    isUploading ? 'Subiendo...' : 'Subir',
+                    style: const TextStyle(fontSize: 12, color: Colors.white),
+                  ),
                 ),
               ],
             ),
@@ -630,8 +649,113 @@ class _MisDefensasTabState extends State<MisDefensasTab> {
   }
 
   Future<void> _uploadConstancia(int postulacionId) async {
-    _mostrarError('Función de upload en desarrollo. Por favor contacta al administrador.');
-    // TODO: Implementar upload de constancia cuando el backend tenga el endpoint
+    if (postulacionId <= 0) {
+      _mostrarError('No se pudo identificar la postulación');
+      return;
+    }
+
+    try {
+      // Seleccionar archivo
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+        allowMultiple: false,
+      );
+
+      if (result == null) return;
+
+      final file = File(result.files.single.path!);
+      final fileExtension = result.files.single.extension?.toLowerCase() ?? '';
+
+      // Validar tamaño (máximo 10MB)
+      final fileSize = await file.length();
+      if (fileSize > 10 * 1024 * 1024) {
+        if (mounted) {
+          _mostrarError('El archivo no debe exceder los 10MB');
+        }
+        return;
+      }
+
+      // Validar formato
+      const validExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+      if (!validExtensions.contains(fileExtension)) {
+        if (mounted) {
+          _mostrarError('Formato no válido. Use PDF, JPG o PNG');
+        }
+        return;
+      }
+
+      // Confirmar antes de subir
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Subir Constancia'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Archivo: ${result.files.single.name}'),
+              const SizedBox(height: 8),
+              Text('Tamaño: ${(fileSize / 1024).toStringAsFixed(2)} KB'),
+              const SizedBox(height: 16),
+              const Text(
+                '¿Deseas subir esta constancia de asistencia?',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF041A54),
+              ),
+              child: const Text('Subir', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        ),
+      );
+
+      if (confirm != true) return;
+
+      // Mostrar estado de carga
+      setState(() {
+        _uploadingMap[postulacionId] = true;
+      });
+
+      // Subir archivo al servidor
+      final response = await ApiService.subirConstancia(postulacionId, file);
+
+      if (mounted) {
+        setState(() {
+          _uploadingMap[postulacionId] = false;
+        });
+
+        if (response['success']) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Constancia subida exitosamente'),
+              backgroundColor: Color(0xFF2FC66F),
+            ),
+          );
+          _loadPostulaciones(); // Recargar para mostrar la constancia
+        } else {
+          _mostrarError(response['message'] ?? 'Error al subir constancia');
+        }
+      }
+    } catch (e) {
+      print('[v0] Error subiendo constancia: $e');
+      if (mounted) {
+        setState(() {
+          _uploadingMap[postulacionId] = false;
+        });
+        _mostrarError('Error: $e');
+      }
+    }
   }
 
   Color _getStatusColor(String estado) {

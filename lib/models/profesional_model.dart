@@ -27,6 +27,17 @@ class Profesional {
 
   // Convert JSON to Profesional
   factory Profesional.fromJson(Map<String, dynamic> json) {
+    // Intentar parsear fecha_registro (snake_case de la API) o fechaRegistro (camelCase)
+    DateTime? parsedFecha;
+    final fechaRaw = json['fecha_registro'] ?? json['fechaRegistro'];
+    if (fechaRaw != null) {
+      try {
+        parsedFecha = DateTime.parse(fechaRaw.toString());
+      } catch (e) {
+        print('[v0] Error parseando fecha_registro: $e');
+      }
+    }
+
     return Profesional(
       id: json['id'] as int?,
       nombre: json['nombre'] as String? ?? '',
@@ -35,11 +46,8 @@ class Profesional {
       telefono: json['telefono'] as String? ?? '',
       especialidad: json['especialidad'] as String? ?? '',
       estado: json['estado'] as String? ?? 'pendiente',
-      fechaRegistro: json['fechaRegistro'] != null
-          ? DateTime.parse(json['fechaRegistro'])
-          : null,
+      fechaRegistro: parsedFecha,
       codigoRegistro: json['codigo_registro'] as String? ?? json['codigoRegistro'] as String?,
-      // IGNORADOS: fotoPerfil, documentoAcademico, universidad
     );
   }
 

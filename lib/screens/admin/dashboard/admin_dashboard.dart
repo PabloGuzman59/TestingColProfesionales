@@ -33,9 +33,27 @@ class _AdminDashboardState extends State<AdminDashboard>
       final defensas = await apiService.getDefensas();
       final profesionales = await apiService.getProfesionales();
       
-      int abiertos = defensas.where((d) => d.estado == 'abierta').length;
-      int pendientes = profesionales.where((p) => p.estado == 'pendiente').length;
-      int completadas = defensas.where((d) => d.estado == 'completada').length;
+      // Debug: imprimir estados para verificar valores
+      print('[v0] Total defensas: ${defensas.length}');
+      if (defensas.isNotEmpty) {
+        print('[v0] Estados de defensas: ${defensas.map((d) => d.estado).toSet().toList()}');
+      }
+      
+      // Usar toLowerCase() para comparaciones más flexibles
+      int abiertos = defensas.where((d) => 
+        d.estado.toLowerCase() == 'abierta' || 
+        d.estado.toLowerCase() == 'activa' ||
+        d.estado.toLowerCase() == 'pendiente'
+      ).length;
+      int pendientes = profesionales.where((p) => 
+        p.estado.toLowerCase() == 'pendiente'
+      ).length;
+      int completadas = defensas.where((d) => 
+        d.estado.toLowerCase() == 'completada' || 
+        d.estado.toLowerCase() == 'finalizada'
+      ).length;
+      
+      print('[v0] Stats - Abiertas: $abiertos, Pendientes: $pendientes, Completadas: $completadas');
       
       setState(() {
         defensasAbiertas = abiertos;

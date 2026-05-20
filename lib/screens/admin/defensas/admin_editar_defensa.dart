@@ -60,6 +60,14 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
 
   final ApiService apiService = ApiService();
 
+  /// Extrae solo el nombre del archivo de una ruta completa
+  String? _extractFileName(String? fullPath) {
+    if (fullPath == null || fullPath.isEmpty) return null;
+    // Puede venir como "uploads/documentos/archivo.pdf" o solo "archivo.pdf"
+    final parts = fullPath.split('/');
+    return parts.last;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -101,7 +109,7 @@ class _AdminEditarDefensaScreenState extends State<AdminEditarDefensaScreen> {
       );
       horaController = TextEditingController(text: tiempoStr);
       
-      nombreDocumento = widget.defensa!.documentoAcademico;
+      nombreDocumento = _extractFileName(widget.defensa!.documentoAcademico);
       print('[v0] nombreDocumento set to: $nombreDocumento');
     } else {
       // New defensa mode

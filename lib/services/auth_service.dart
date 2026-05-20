@@ -55,14 +55,12 @@ class AuthService {
     print('[v0] Sesión guardada correctamente');
   }
 
-  /// Cerrar sesión
+  /// Cerrar sesión - limpia TODA la sesión para evitar que al reabrir la app aparezca logueado
   static Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('user_token');
-    await prefs.remove('user_id');
-    await prefs.remove('user_role');
-    await prefs.remove('user_email');
-    print('[v0] Sesión cerrada');
+    // Usar clear() en lugar de remove() individual para asegurar que toda la sesión se limpie
+    await prefs.clear();
+    print('[v0] Sesión cerrada completamente');
   }
 
   /// Limpiar toda la data

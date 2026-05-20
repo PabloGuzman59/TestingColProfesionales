@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../services/api_service.dart';
 import '../../../models/profesional_model.dart';
 import 'admin_crear_profesional.dart';
@@ -109,6 +110,16 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
         return Color(0xFFE74C3C);
       default:
         return Color(0xFFF5A623);
+    }
+  }
+
+  /// Formatear la fecha de registro correctamente
+  String _formatFechaRegistro(DateTime? fecha) {
+    if (fecha == null) return 'No disponible';
+    try {
+      return DateFormat('dd/MM/yyyy').format(fecha);
+    } catch (e) {
+      return 'No disponible';
     }
   }
 
@@ -346,21 +357,38 @@ class _AdminProfesionalesScreenState extends State<AdminProfesionalesScreen> {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 12),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.badge_outlined,
-                                          size: 14, color: Color(0xFF7F8C8D)),
-                                      SizedBox(width: 6),
-                                      Text(
-                                        'Registro: ${profesional.codigoRegistro ?? "No asignado"}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF7F8C8D),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                                  SizedBox(height: 12),
+                                                  // Código de Registro
+                                                  Row(
+                                                    children: [
+                                                      Icon(Icons.badge_outlined,
+                                                          size: 14, color: Color(0xFF7F8C8D)),
+                                                      SizedBox(width: 6),
+                                                      Text(
+                                                        'Código: ${profesional.codigoRegistro ?? "No asignado"}',
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Color(0xFF7F8C8D),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  SizedBox(height: 8),
+                                                  // Fecha de Registro
+                                                  Row(
+                                                    children: [
+                                                      Icon(Icons.calendar_today_outlined,
+                                                          size: 14, color: Color(0xFF7F8C8D)),
+                                                      SizedBox(width: 6),
+                                                      Text(
+                                                        'Registrado: ${_formatFechaRegistro(profesional.fechaRegistro)}',
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Color(0xFF7F8C8D),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
                                   SizedBox(height: 12),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.end,
